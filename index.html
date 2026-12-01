@@ -693,7 +693,7 @@ async function vDash(){
   const ms=(hrs.data||[]).reduce((s,e)=>s+((e.ended_at?new Date(e.ended_at):new Date())-new Date(e.started_at)),0);
   const a=act.data||[];
   const banner=await pushBanner(); await loadWeather();
-  const td=(chk(await sb.from('tasks').select('*, objects(name)').neq('status','done').lte('due_date',todayISO()).order('due_date'))||[]).map(x=>({...x,_objName:x.objects?.name}));
+  const td=(chk(await sb.from('tasks').select('*, objects(name,address,city)').neq('status','done').lte('due_date',todayISO()).order('due_date'))||[]).map(x=>({...x,_objName:x.objects?.name}));
   main(`${banner}<h1>${t('nav_dash')}</h1>${weatherCard()}
   ${pend.count?`<div class="card click" style="border-color:var(--amber);background:#fff8ec" onclick="go('team')">⚠️ <b>${pend.count}</b> · ${t('pendingUsers')} ›</div>`:''}
   <div class="stats">
@@ -1111,14 +1111,21 @@ async function deleteObject(id){
 }
 
 /* ================= Aufgaben ================= */
+/* Mehrere Mitarbeiter pro Aufgabe: Spalte tasks.assignees (uuid[]); assigned_to = erster (Kompatibilität) */
+const taskWorkers = x => { const a=Array.isArray(x.assignees)?x.assignees.filter(Boolean):[]; if(x.assigned_to&&!a.includes(x.assigned_to)) a.unshift(x.assigned_to); return a; };
+const taskWorkerNames = x => taskWorkers(x).map(pname).map(esc).join(', ');
+const mineOr = id => `assigned_to.eq.${id},assignees.cs.{${id}}`;
+/* Adresse im Zadatak: Antippen startet direkt die Navigation (Google Maps, Auto) */
+function taskAddrLink(x){ const a=x.objects?oaddr(x.objects):''; if(!a) return '';
+  return `<a href="${esc(navUrl(a))}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:6px 10px;border-radius:8px;background:#e8f5e9;color:#1b5e20;font-weight:600;text-decoration:none">📍 ${esc(a)} <span style="font-weight:700">· ${t('driveThere')}</span></a>`; }
 function taskCard(x){
   const role=S.me.role, canStatus = role==='owner' || role==='worker';
-  const obj = x._objName ? `<div class="small muted">🏢 ${esc(x._objName)}</div>` : '';
+  const obj = x._objName ? `<div class="small muted">🏢 ${esc(x._objName)}</div>${taskAddrLink(x)}` : taskAddrLink(x);
   return `<div class="card">
    <div class="row"><div class="grow"><b>${esc(x.title)}</b></div><span class="badge b-${x.status}">${t('st_'+x.status)}</span></div>
    ${obj}
    ${x.description?`<div style="white-space:pre-wrap;margin-top:4px">${esc(x.description)}</div>`:''}
-   <div class="small muted" style="margin-top:6px">${x.assigned_to?`👷 ${esc(pname(x.assigned_to))} · `:''}${x.due_date?`📅 ${fmtD(x.due_date)} · `:''}${t('createdBy')}: ${esc(pname(x.created_by))} · ${fmtD(x.created_at)}${x.done_at?` · ✓ ${fmtDT(x.done_at)}`:''}</div>
+   <div class="small muted" style="margin-top:6px">${taskWorkers(x).length?`👷 ${taskWorkerNames(x)} · `:''}${x.due_date?`📅 ${fmtD(x.due_date)} · `:''}${t('createdBy')}: ${esc(pname(x.created_by))} · ${fmtD(x.created_at)}${x.done_at?` · ✓ ${fmtDT(x.done_at)}`:''}</div>
    ${canStatus?`<div class="row" style="margin-top:8px">
      ${x.status!=='in_progress'&&x.status!=='done'?`<button class="btn l sm" onclick="setTaskStatus('${x.id}','in_progress')">${t('st_in_progress')}</button>`:''}
      ${x.status!=='done'?`<button class="btn g sm" onclick="setTaskStatus('${x.id}','done')">✓ ${t('st_done')}</button>`:`<button class="btn l sm" onclick="setTaskStatus('${x.id}','open')">↺ ${t('st_open')}</button>`}
@@ -1145,7 +1152,7 @@ async function taskForm(oid, tid, due){
    <div id="tnew" hidden class="card" style="margin-top:8px;background:#f7f9fc"><label style="margin-top:0">${t('address')} *</label><input id="tna" placeholder="Musterstraße 1"><label>${t('city')}</label><input id="tnc" placeholder="74076 Heilbronn"><label>${t('customer')}</label><input id="tnk" placeholder="Name / Firma"></div>`}
    <label>${t('title')} *</label><input id="tti" value="${esc(x.title)}">
    <label>${t('description')}</label><textarea id="tde">${esc(x.description)}</textarea>
-   ${role==='owner'?`<label>${t('assignedTo')}</label><select id="tas"><option value="">${t('none')}</option>${workers().map(w=>`<option value="${w.id}" ${w.id===x.assigned_to?'selected':''}>${esc(w.full_name||w.email)}</option>`).join('')}</select>`:''}
+   ${role==='owner'?(()=>{const sel=taskWorkers(x);return `<label>${t('assignedTo')}</label><div id="tas" class="card" style="margin:0;padding:8px 10px;max-height:190px;overflow:auto;background:#f7f9fc">${workers().map(w=>`<label style="display:flex;align-items:center;gap:8px;margin:4px 0;font-weight:500;cursor:pointer"><input type="checkbox" value="${w.id}" ${sel.includes(w.id)?'checked':''} style="width:18px;height:18px;margin:0">${esc(w.full_name||w.email)}</label>`).join('')}</div>`;})():''}
    <label>${t('due')}</label><input id="tdu" type="date" value="${esc(x.due_date||'')}">
    ${!tid&&role==='owner'?`<div class="row" style="align-items:flex-end"><div class="grow"><label>${t('repeat')}</label><select id="trp" onchange="document.getElementById('trpu').disabled=this.value==='none'"><option value="none">${t('rp_none')}</option><option value="w1">${t('rp_w1')}</option><option value="w2">${t('rp_w2')}</option><option value="m1">${t('rp_m1')}</option></select></div><div class="grow"><label>${t('rp_until')}</label><input id="trpu" type="date" disabled value="${addDaysISO(x.due_date||todayISO(),91)}"></div></div>`:''}
    <div class="mact"><button class="btn l" onclick="closeModal()">${t('cancel')}</button><button class="btn" id="tsave" onclick="saveTask(${tid?`'${tid}'`:'null'})">${t('save')}</button></div>`);
@@ -1157,8 +1164,8 @@ async function saveTask(tid){
     const a=val('tna'); if(!a) return toast(t('required'));
     try{ rec.object_id=chk(await sb.from('objects').insert({name:a,address:a,city:val('tnc')||null,customer:val('tnk')||null,one_off:true,active:true,services:[],description:rec.title}).select('id').single()).id; }catch(e){ return toast(errMsg(e)); }
   }
-  if(S.me.role==='owner') rec.assigned_to=val('tas')||null;
-  else if(S.me.role==='worker' && !tid) rec.assigned_to=S.me.id;
+  if(S.me.role==='owner'){ const ids=[...document.querySelectorAll('#tas input:checked')].map(c=>c.value); rec.assignees=ids; rec.assigned_to=ids[0]||null; }
+  else if(S.me.role==='worker' && !tid){ rec.assigned_to=S.me.id; rec.assignees=[S.me.id]; }
   $('#tsave').disabled=true;
   try{
     if(tid) chk(await sb.from('tasks').update(rec).eq('id',tid));
@@ -1167,7 +1174,7 @@ async function saveTask(tid){
       chk(await sb.from('tasks').insert(dates.map(d=>({...rec,due_date:d,created_by:S.me.id}))));
       if(dates.length>1) toast(dates.length+' '+t('rp_made'));
     }
-    if(S.me.role==='owner'&&rec.assigned_to){ await sb.from('object_workers').upsert({object_id:rec.object_id,worker_id:rec.assigned_to},{onConflict:'object_id,worker_id',ignoreDuplicates:true}); }
+    if(S.me.role==='owner'&&rec.assignees&&rec.assignees.length){ await sb.from('object_workers').upsert(rec.assignees.map(w=>({object_id:rec.object_id,worker_id:w})),{onConflict:'object_id,worker_id',ignoreDuplicates:true}); }
     closeModal(); toast(t('saved')); route();
   }catch(e){ $('#tsave').disabled=false; toast(errMsg(e)); }
 }
@@ -1201,7 +1208,7 @@ function planTask(x){
   const st=x.status||'open', late=st!=='done'&&x.due_date<todayISO();
   const click=S.me.role==='owner'?`taskForm('${x.object_id}','${x.id}')`:`go('obj','${x.object_id}')`;
   return `<div class="pt ${st}" onclick="${click}"><div class="row"><div class="pttl grow">${esc(x.title)}</div>${late?`<span class="badge b-red">!</span>`:''}<span class="badge b-${st}">${t('st_'+st)}</span></div>
-   <div class="small muted">🏢 ${esc(x.objects?.name||'')}${S.me.role!=='client'?` · 👷 ${x.assigned_to?esc(pname(x.assigned_to)):`<span style="color:var(--red)">${t('unassigned')}</span>`}`:''}</div></div>`;
+   ${taskAddrLink(x)}<div class="small muted">🏢 ${esc(x.objects?.name||'')}${S.me.role!=='client'?` · 👷 ${taskWorkers(x).length?taskWorkerNames(x):`<span style="color:var(--red)">${t('unassigned')}</span>`}`:''}</div></div>`;
 }
 const canAdd = () => S.me.role==='owner'||S.me.role==='worker';
 function dayBlock(iso){
@@ -1213,8 +1220,8 @@ function dayBlock(iso){
 function drawPlanDay(){ const el=document.getElementById('pday'); if(el&&S.plan.sel) el.innerHTML=dayBlock(S.plan.sel); }
 async function vPlan(){
   const P=S.plan, [a,b]=planRange(), owner=S.me.role==='owner';
-  let q=sb.from('tasks').select('*, objects(name)').gte('due_date',a).lte('due_date',b).order('due_date').order('created_at').limit(1000);
-  if(owner&&P.worker==='__none') q=q.is('assigned_to',null); else if(owner&&P.worker) q=q.eq('assigned_to',P.worker);
+  let q=sb.from('tasks').select('*, objects(name,address,city)').gte('due_date',a).lte('due_date',b).order('due_date').order('created_at').limit(1000);
+  if(owner&&P.worker==='__none') q=q.is('assigned_to',null); else if(owner&&P.worker) q=q.or(mineOr(P.worker));
   S.planTasks=chk(await q)||[];
   let title, body;
   if(P.mode==='week'){
@@ -1240,9 +1247,9 @@ async function vPlan(){
 }
 async function vTasks(){
   const f=S.taskFilter;
-  let q=sb.from('tasks').select('*, objects(name)').order('created_at',{ascending:false}).limit(300);
+  let q=sb.from('tasks').select('*, objects(name,address,city)').order('created_at',{ascending:false}).limit(300);
   if(f==='open'||f==='mine') q=q.neq('status','done'); else if(f==='done') q=q.eq('status','done');
-  if(f==='mine') q=q.eq('assigned_to',S.me.id);
+  if(f==='mine') q=q.or(mineOr(S.me.id));
   if(f==='today') q=q.neq('status','done').lte('due_date',todayISO());
   const list=(chk(await q)||[]).map(x=>({...x,_objName:x.objects?.name}));
   main(`<div class="row" style="margin-bottom:10px"><h1 class="grow" style="margin:0">${t('nav_tasks')}</h1><button class="btn g sm" onclick="taskForm()">${t('newTask')}</button></div>
