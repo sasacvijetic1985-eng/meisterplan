@@ -217,6 +217,15 @@ const L = {
  wdKindCheckShort:['Kontrolle', 'Inspection', 'Kontrola', 'Kontrol', 'Kontrola'],
  wdNotDone:['NICHT ERLEDIGT', 'NOT DONE', 'NIJE URAĐENO', 'YAPILMADI', 'NIJE OBAVLJENO'],
  wdDoneBig:['ERLEDIGT', 'DONE', 'URAĐENO', 'TAMAM', 'OBAVLJENO'],
+ wdTabArch:['🗄 Archiv','🗄 Archive','🗄 Arhiva','🗄 Arşiv','🗄 Arhiva'],
+ arFrom:['Von','From','Od','Başlangıç','Od'], arTo:['Bis','To','Do','Bitiş','Do'],
+ arAllRoutes:['Alle Routen','All routes','Sve rute','Tüm rotalar','Sve rute'], arAllObj:['Alle Objekte','All properties','Svi objekti','Tüm binalar','Svi objekti'], arAllW:['Alle Mitarbeiter','All workers','Svi radnici','Tüm çalışanlar','Svi radnici'],
+ arShow:['Anzeigen','Show','Prikaži','Göster','Prikaži'], arCsv:['⬇ Tabelle (Excel/CSV)','⬇ Table (Excel/CSV)','⬇ Tabela (Excel/CSV)','⬇ Tablo (CSV)','⬇ Tablica (Excel/CSV)'],
+ arZip:['⬇ Alle Fotos (ZIP)','⬇ All photos (ZIP)','⬇ Sve fotografije (ZIP)','⬇ Tüm fotoğraflar (ZIP)','⬇ Sve fotografije (ZIP)'],
+ arPrint:['📄 Bericht mit Fotos (PDF)','📄 Report with photos (PDF)','📄 Izveštaj sa slikama (PDF)','📄 Fotoğraflı rapor (PDF)','📄 Izvještaj sa slikama (PDF)'],
+ arNone:['Keine Einsätze im gewählten Zeitraum.','No jobs in this period.','Nema izlazaka u izabranom periodu.','Bu dönemde iş yok.','Nema izlazaka u odabranom razdoblju.'],
+ arHint:['Hier bleiben alle Winterdienst-Einsätze mit Route, Mitarbeiter, Streusalz, Notiz und Fotos dauerhaft gespeichert.','All winter-service jobs are stored here permanently with route, worker, salt, note and photos.','Ovde se trajno čuvaju svi izlasci zimske službe: ruta, radnik, so, napomena i fotografije.','Tüm kış hizmeti işleri burada kalıcı olarak saklanır.','Ovdje se trajno čuvaju svi izlasci zimske službe: ruta, radnik, sol, napomena i fotografije.'],
+ arPhotos:['Fotos','photos','slika','fotoğraf','slika'], arJobs:['Einsätze','jobs','izlazaka','iş','izlazaka'],
  wdJoin:['🙋 Ich fahre diese Route', '🙋 I drive this route', '🙋 Vozim ovu rutu', '🙋 Bu rotayı sürüyorum', '🙋 Vozim ovu rutu'],
  wdLeave:['Von Route abmelden', 'Leave route', 'Odjavi se sa rute', 'Rotadan çık', 'Odjavi se s rute'],
  wdJoinHint:['Wähle selbst deine Route: tippe bei der Route, die du fährst, auf „Ich fahre diese Route“. Alle sehen, wer welche Route macht.', 'Pick your route yourself: tap “I drive this route”. Everyone sees who does which route.', 'Sam izaberi rutu: kod rute koju voziš pritisni „Vozim ovu rutu“. Svi vide ko vozi koju rutu.', 'Rotanı kendin seç.', 'Sam odaberi rutu: kod rute koju voziš pritisni „Vozim ovu rutu“. Svi vide tko vozi koju rutu.'],
@@ -379,6 +388,10 @@ const L = {
  schedule:['Wann / Turnus','When / schedule','Kada / ritam','Ne zaman','Kada / ritam'],
  lastInvoice:['Letzte Rechnung','Last invoice','Poslednja faktura','Son fatura','Zadnji račun'],
  objCount:['Objekte','properties','objekata','bina','objekata'],
+ newTaskT:['🔔 Neue Aufgabe','🔔 New task','🔔 Novi zadatak','🔔 Yeni görev','🔔 Novi zadatak'],
+ newTasksN:['neue Aufgaben','new tasks','novih zadataka','yeni görev','novih zadataka'],
+ soundTest:['🔊 Ton testen','🔊 Test sound','🔊 Testiraj zvuk','🔊 Sesi test et','🔊 Testiraj zvuk'],
+ soundHint:['Ton bei neuen Aufgaben: kommt, wenn die App offen ist. Ist sie zu, klingelt das Handy über die Benachrichtigung – dafür Benachrichtigungen einschalten und Handy nicht auf lautlos.','Sound for new tasks plays while the app is open. When it is closed, the phone rings via the notification – keep notifications on and the phone not on silent.','Zvuk za nove zadatke svira kad je aplikacija otvorena. Kad je zatvorena, telefon zvoni preko obaveštenja – obaveštenja moraju biti uključena, a telefon ne sme biti na nečujno.','Uygulama açıkken ses çalar; kapalıyken bildirim sesi gelir.','Zvuk za nove zadatke svira kad je aplikacija otvorena. Kad je zatvorena, mobitel zvoni preko obavijesti – obavijesti moraju biti uključene, a mobitel ne smije biti na nečujno.'],
  notifOn:['🔔 Benachrichtigungen einschalten','🔔 Turn on notifications','🔔 Uključi obaveštenja','🔔 Bildirimleri aç','🔔 Uključi obavijesti'],
  notifText:['Damit Sie neue Aufgaben sofort auf dem Handy sehen.','So you see new tasks on your phone right away.','Da odmah vidiš nove zadatke na telefonu.','Yeni görevleri hemen telefonunuzda görmek için.','Da odmah vidiš nove zadatke na mobitelu.'],
  notifDone:['Benachrichtigungen sind eingeschaltet ✓','Notifications are on ✓','Obaveštenja su uključena ✓','Bildirimler açık ✓','Obavijesti su uključene ✓'],
@@ -485,6 +498,39 @@ function installBtn(){ if(isStandalone()) return ''; if(isIOS()) return `<div cl
 async function doInstall(){ if(!deferredInstall) return; deferredInstall.prompt(); try{ await deferredInstall.userChoice; }catch(e){} deferredInstall=null; document.querySelectorAll('.install').forEach(b=>b.hidden=true); }
 if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 function chk(r){ if(r.error) throw r.error; return r.data; }
+/* ---- Ton + Hinweis bei neuer Aufgabe ---- */
+let _ac=null;
+function audioUnlock(){ try{ if(!_ac) _ac=new (window.AudioContext||window.webkitAudioContext)(); if(_ac.state==='suspended') _ac.resume(); }catch(e){} }
+['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,audioUnlock,{passive:true}));
+function playChime(){
+  try{ audioUnlock(); const ac=_ac; if(ac){ const t0=ac.currentTime+0.05;
+    [[880,0],[1175,0.18],[1568,0.36],[880,0.9],[1175,1.08],[1568,1.26]].forEach(([f,d])=>{ const o=ac.createOscillator(), g=ac.createGain(); o.type='triangle'; o.frequency.value=f; g.gain.setValueAtTime(0.0001,t0+d); g.gain.exponentialRampToValueAtTime(0.7,t0+d+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+d+0.4); o.connect(g); g.connect(ac.destination); o.start(t0+d); o.stop(t0+d+0.45); }); } }catch(e){}
+  try{ navigator.vibrate&&navigator.vibrate([300,150,300,150,300]); }catch(e){}
+}
+function newTaskAlert(rows){
+  rows=(rows||[]).filter(r=>r&&!(S.seenT||(S.seenT=new Set())).has(r.id)); if(!rows.length) return;
+  rows.forEach(r=>S.seenT.add(r.id));
+  try{ const mx=rows.map(r=>r.created_at).filter(Boolean).sort().pop(); if(mx&&S.me) localStorage.setItem('mp_tseen_'+S.me.id,mx); }catch(e){}
+  playChime();
+  toast(rows.length===1?`${t('newTaskT')}: ${rows[0].title||''}`:`${t('newTaskT')} – ${rows.length} ${t('newTasksN')}`,7000);
+  if(['tasks','plan','dash','obj'].includes(S.view)&&!$('#mbg')) route();
+}
+async function checkNewTasks(){
+  if(!S.me||!['worker','owner'].includes(S.me.role)) return;
+  const k='mp_tseen_'+S.me.id; let last=null; try{ last=localStorage.getItem(k); }catch(e){}
+  if(!last){ try{ localStorage.setItem(k,new Date().toISOString()); }catch(e){} return; }
+  try{ const r=await sb.from('tasks').select('id,title,created_by,created_at').gt('created_at',last).or(`created_by.is.null,created_by.neq.${S.me.id}`).order('created_at').limit(30);
+    if(r.data&&r.data.length) newTaskAlert(r.data); }catch(e){}
+}
+function startTaskWatch(){
+  stopTaskWatch(); if(!S.me||!['worker','owner'].includes(S.me.role)) return;
+  checkNewTasks();
+  try{ S.taskCh=sb.channel('tasks-new-'+S.me.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'tasks'},p=>{ const r=p.new; if(!r||r.created_by===S.me?.id) return;
+    (S._newT=S._newT||[]).push(r); clearTimeout(S._newTt); S._newTt=setTimeout(()=>{ const rows=S._newT; S._newT=[]; newTaskAlert(rows); },1500); }).subscribe(); }catch(e){}
+  S.taskPoll=setInterval(()=>{ if(!document.hidden) checkNewTasks(); },30000);
+}
+function stopTaskWatch(){ try{ if(S.taskCh) sb.removeChannel(S.taskCh); }catch(e){} S.taskCh=null; clearInterval(S.taskPoll); }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkNewTasks(); });
 function toast(msg, ms=2600){ const el=$('#toast'); el.textContent=msg; el.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>el.style.display='none', ms); }
 function errMsg(e){ console.error(e); const m=(e&&(e.message||e.error_description))||String(e); return /fetch|network/i.test(m)?t('netErr'):m; }
 function modal(html){ closeModal(); const bg=document.createElement('div'); bg.className='modal-bg'; bg.id='mbg'; bg.innerHTML='<div class="modal">'+html+'</div>'; bg.addEventListener('click',e=>{ if(e.target===bg) closeModal(); }); document.body.appendChild(bg); }
@@ -599,7 +645,7 @@ async function saveNewPw(){
 }
 
 async function startApp(){
-  clearInterval(S.tick); S.active=null; S.me=null;
+  clearInterval(S.tick); S.active=null; S.me=null; stopTaskWatch();
   if(!S.uid){ closeModal(); return renderAuth(); }
   $('#app').innerHTML='<div class="spin">…</div>';
   try{
@@ -611,6 +657,7 @@ async function startApp(){
     if(me.role==='pending'||me.role==='disabled') return renderPending();
     S.people = chk(await sb.from('profiles').select('id,full_name,role,company,email,phone').order('full_name'));
     if(me.role==='worker') await loadActive();
+    startTaskWatch();
     S.view = me.role==='owner' ? 'dash' : 'objects'; S.param=null;
     try{ const qo=new URLSearchParams(location.search).get('obj'); if(qo){ S.view='obj'; S.param=qo; history.replaceState(null,'',location.pathname); } }catch(e){}
     route();
@@ -826,7 +873,7 @@ const wdRouteIds = () => { const ids=(S.wdRoutes||[]).map(r=>r.id).sort((a,b)=>a
 const wdMyRoutes = () => (S.wdRoutes||[]).filter(r=>(r.worker_ids||[]).includes(S.me.id)).map(r=>r.id);
 function wdTabs(){
   const owner=S.me.role==='owner', tb=S.wdTab||'obj';
-  const tabs=[['obj',t('wdTabRoutes')],['live',t('wdTabLive')]].concat(owner?[['price',t('wdTabPrice')],['salt',t('wdTabSalt')]]:[]);
+  const tabs=[['obj',t('wdTabRoutes')],['live',t('wdTabLive')],['arch',t('wdTabArch')]].concat(owner?[['price',t('wdTabPrice')],['salt',t('wdTabSalt')]]:[]);
   return `<div class="tabs" style="margin-bottom:10px;flex-wrap:wrap">${tabs.map(x=>`<button class="chip ${tb===x[0]?'on':''}" onclick="S.wdTab='${x[0]}';vWd()">${x[1]}</button>`).join('')}</div>`;
 }
 function wdHead(extra){ return `<div class="row" style="margin-bottom:10px"><h1 class="grow" style="margin:0">${t('wdTitle')}</h1>${extra||''}</div>${wdTabs()}`; }
@@ -854,6 +901,77 @@ function wdCard(o,i){
     <button class="btn ${meGo?'r':'l'} sm" onclick="wdGo('${o.id}',${meGo?'true':'false'})">${meGo?'⏹ '+t('wdGoStop'):'🚗 '+t('wdGoBtn')}</button>
     <button class="btn g sm" onclick="wdJobForm('${o.id}')">✅ ${t('wdDoneBtn')}</button></div></div>`;
 }
+/* ---- Archiv: alle Einsätze, Fotos, Download ---- */
+const isoDay = d => { const x=new Date(d); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); };
+async function vWdArch(){
+  const A=S.wdArch=S.wdArch||{}; if(!A.from){ const d=new Date(); A.from=isoDay(new Date(d.getFullYear(),d.getMonth(),1)); A.to=isoDay(d); A.route=''; A.obj=''; A.w=''; }
+  const objs=S.wdObjs||[]; const ws=(S.people||[]).filter(p=>p.role==='worker'||p.role==='owner');
+  main(`${wdHead()}<div class="card small" style="background:#f4f6fa">${t('arHint')}</div>
+   <div class="card"><div class="row" style="gap:8px;flex-wrap:wrap">
+    <div><label style="margin-top:0">${t('arFrom')}</label><input type="date" id="arf" value="${A.from}"></div>
+    <div><label style="margin-top:0">${t('arTo')}</label><input type="date" id="art" value="${A.to}"></div>
+    <div class="grow"><label style="margin-top:0">${t('wdRoute')}</label><select id="arr"><option value="">${t('arAllRoutes')}</option>${(S.wdRoutes||[]).map(r=>`<option value="${r.id}" ${String(r.id)===String(A.route)?'selected':''}>${t('wdRoute')} ${r.id}: ${esc(r.name)}</option>`).join('')}</select></div>
+    <div class="grow"><label style="margin-top:0">${t('object')}</label><select id="aro"><option value="">${t('arAllObj')}</option>${objs.map(o=>`<option value="${o.id}" ${o.id===A.obj?'selected':''}>${esc(o.name)}</option>`).join('')}</select></div>
+    <div class="grow"><label style="margin-top:0">${t('worker')}</label><select id="arw"><option value="">${t('arAllW')}</option>${ws.map(w=>`<option value="${w.id}" ${w.id===A.w?'selected':''}>${esc(w.full_name||w.email)}</option>`).join('')}</select></div>
+   </div><div class="mact" style="justify-content:flex-start"><button class="btn" onclick="wdArchLoad()">🔎 ${t('arShow')}</button></div></div>
+   <div id="arres"><div class="spin">…</div></div>`);
+  wdArchLoad(true);
+}
+async function wdArchLoad(keep){
+  const A=S.wdArch; if(!keep){ A.from=val('arf'); A.to=val('art'); A.route=val('arr'); A.obj=val('aro'); A.w=val('arw'); }
+  const el=$('#arres'); if(el) el.innerHTML='<div class="spin">…</div>';
+  try{
+    const from=new Date(A.from+'T00:00:00'), to=new Date(A.to+'T00:00:00'); to.setDate(to.getDate()+1);
+    let q=sb.from('wd_jobs').select('*').gte('done_at',from.toISOString()).lt('done_at',to.toISOString()).order('done_at',{ascending:false}).limit(3000);
+    if(A.obj) q=q.eq('object_id',A.obj); if(A.w) q=q.eq('worker_id',A.w);
+    let js=chk(await q)||[];
+    const ob=id=>(S.wdObjs||[]).find(o=>o.id===id)||{};
+    js=js.map(j=>({...j,_o:ob(j.object_id),_r:j.route_id||ob(j.object_id).wd_route||null}));
+    if(A.route) js=js.filter(j=>String(j._r)===String(A.route));
+    const paths=js.map(j=>j.photo_path).filter(Boolean); const urls={};
+    for(let i=0;i<paths.length;i+=100){ const r=await sb.storage.from('photos').createSignedUrls(paths.slice(i,i+100),7200); (r.data||[]).forEach((u,k)=>{ if(u.signedUrl) urls[paths[i+k]]=u.signedUrl; }); }
+    js.forEach(j=>j._u=j.photo_path?urls[j.photo_path]:null); A.rows=js;
+    const days={}; js.forEach(j=>(days[isoDay(j.done_at)]=days[isoDay(j.done_at)]||[]).push(j));
+    const nPh=js.filter(j=>j._u).length;
+    $('#arres').innerHTML=!js.length?`<div class="empty">${t('arNone')}</div>`:`
+     <div class="stats"><div class="stat"><div class="n">${js.length}</div><div class="muted">${t('arJobs')}</div></div><div class="stat"><div class="n">📷 ${nPh}</div><div class="muted">${t('arPhotos')}</div></div><div class="stat"><div class="n">${kg(js.reduce((s,j)=>s+(Number(j.salt_kg)||0),0))}</div><div class="muted">${t('wdSaltUsed')}</div></div></div>
+     <div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0"><button class="btn sm" onclick="wdArchCsv()">${t('arCsv')}</button>${nPh?`<button class="btn g sm" id="arzip" onclick="wdArchZip()">${t('arZip')}</button>`:''}<button class="btn l sm" onclick="wdArchPrint()">${t('arPrint')}</button></div>
+     ${Object.keys(days).sort().reverse().map(d=>`<h2 style="margin-top:14px">📅 ${fmtD(d+'T12:00:00')} <span class="small muted">(${days[d].length})</span></h2>
+      ${days[d].map(j=>`<div class="card row" style="align-items:flex-start;gap:10px">
+        ${j._u?`<a href="${esc(j._u)}" target="_blank" rel="noopener"><img src="${esc(j._u)}" loading="lazy" style="width:84px;height:84px;object-fit:cover;border-radius:8px"></a>`:`<div style="width:84px;height:84px;border-radius:8px;background:#eef1f6;display:flex;align-items:center;justify-content:center" class="muted">–</div>`}
+        <div class="grow"><b>${esc(j._o.name||'')}</b><div class="small muted">🕒 ${fmtT(j.done_at)} · 👷 ${esc(pname(j.worker_id))}${j._r?` · 🛣 ${t('wdRoute')} ${j._r}`:''}</div>
+         <div class="small">${wdKindLbl(j.kind)}${j.salt_kg?` · 🧂 ${kg(j.salt_kg)}`:''}</div>${j.note?`<div class="small">📝 ${esc(j.note)}</div>`:''}
+         ${j._u?`<a class="small" href="${esc(j._u)}" download target="_blank" rel="noopener">⬇ ${t('arPhotos')}</a>`:''}</div></div>`).join('')}`).join('')}`;
+  }catch(e){ if(el) el.innerHTML=`<div class="card err">${esc(errMsg(e))}</div>`; }
+}
+const wdKindDe = k => k==='streuen'?'Streuen':k==='kontrolle'?'Kontrolle':'Räumen + Streuen';
+const arName = j => { const d=new Date(j.done_at); return `${isoDay(d)}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}_${(j._o.name||'Objekt').replace(/[^\wäöüÄÖÜß]+/g,'-').slice(0,40)}_${pname(j.worker_id).replace(/\s+/g,'-')}`; };
+function wdArchCsv(){
+  const A=S.wdArch, rows=[['Datum','Uhrzeit','Route','Objekt','Adresse','Leistung','Streusalz kg','Mitarbeiter','Notiz','Foto']];
+  (A.rows||[]).slice().reverse().forEach(j=>rows.push([fmtD(j.done_at),fmtT(j.done_at),j._r||'',j._o.name||'',oaddr(j._o)||'',wdKindDe(j.kind),j.salt_kg==null?'':String(j.salt_kg).replace('.',','),pname(j.worker_id),j.note||'',j.photo_path?arName(j)+'.jpg':'']));
+  const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download=`Winterdienst_${A.from}_bis_${A.to}.csv`; document.body.appendChild(a); a.click(); a.remove();
+}
+function loadJsZip(){ return window.JSZip?Promise.resolve():new Promise((ok,no)=>{ const sc=document.createElement('script'); sc.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); }); }
+async function wdArchZip(){
+  const A=S.wdArch, list=(A.rows||[]).filter(j=>j._u); if(!list.length) return; const b=$('#arzip'); if(b) b.disabled=true;
+  try{ await loadJsZip(); const zip=new JSZip(); let n=0;
+    for(const j of list){ toast(`📷 ${++n}/${list.length}`,60000); try{ const bl=await fetch(j._u).then(r=>r.blob()); zip.file(arName(j)+'.jpg',bl); }catch(e){} }
+    const rows=[['Datum','Uhrzeit','Route','Objekt','Leistung','Streusalz kg','Mitarbeiter','Notiz','Foto']]; (A.rows||[]).slice().reverse().forEach(j=>rows.push([fmtD(j.done_at),fmtT(j.done_at),j._r||'',j._o.name||'',wdKindDe(j.kind),j.salt_kg==null?'':String(j.salt_kg).replace('.',','),pname(j.worker_id),j.note||'',j.photo_path?arName(j)+'.jpg':'']));
+    zip.file('Einsaetze.csv','﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n'));
+    toast('ZIP …',60000); const blob=await zip.generateAsync({type:'blob'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`Winterdienst_Fotos_${A.from}_bis_${A.to}.zip`; document.body.appendChild(a); a.click(); a.remove(); toast('✓',2000);
+  }catch(e){ toast(errMsg(e),5000); } if(b) b.disabled=false;
+}
+function wdArchPrint(){
+  const A=S.wdArch, e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const rows=(A.rows||[]).slice().reverse();
+  const html=`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Winterdienst ${e(A.from)} – ${e(A.to)}</title><style>body{font-family:Arial,sans-serif;color:#222;margin:24px;font-size:12px}h1{color:#1565c0;font-size:20px;margin:0}.hd{display:flex;justify-content:space-between;border-bottom:3px solid #43a047;padding-bottom:8px;margin-bottom:12px}.it{display:flex;gap:12px;border-bottom:1px solid #ddd;padding:8px 0;page-break-inside:avoid}.it img{width:200px;height:150px;object-fit:cover;border-radius:6px}.b{font-weight:bold;color:#1565c0}@media print{button{display:none}}</style></head><body>
+   <div class="hd"><div><h1>Einsatznachweis Winterdienst</h1><div>${e(fmtD(A.from+'T12:00'))} – ${e(fmtD(A.to+'T12:00'))}</div></div><div style="text-align:right">Cvijetic Hausmeisterservice<br>Villmatstraße 39 · 74076 Heilbronn<br>Tel./WhatsApp +49 172 7061767<br>info@hausmeister-cvijetic.de</div></div>
+   ${rows.map(j=>`<div class="it">${j._u?`<img src="${e(j._u)}">`:''}<div><div class="b">${e(j._o.name||'')}</div><div>${e(oaddr(j._o)||'')}</div><div>${e(new Date(j.done_at).toLocaleDateString('de-DE'))} · ${e(new Date(j.done_at).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}))} Uhr</div><div>${e(wdKindDe(j.kind))}${j.salt_kg?' · Streusalz '+e(j.salt_kg)+' kg':''}</div><div>Mitarbeiter: ${e(pname(j.worker_id))}</div>${j.note?`<div>Notiz: ${e(j.note)}</div>`:''}</div></div>`).join('')||'<p>Keine Einsätze.</p>'}
+   <p><button onclick="print()">Drucken / als PDF speichern</button></p></body></html>`;
+  const w=window.open('','_blank'); if(!w) return toast('Popup blockiert – bitte Popups erlauben'); w.document.write(html); w.document.close();
+}
 async function wdJoinRoute(rid,joining){
   try{ const r=await sb.rpc('wd_route_toggle',{rid,joining}); if(r.error) throw r.error; toast(t('saved')); vWd(); }catch(e){ toast(errMsg(e),5000); }
 }
@@ -877,6 +995,7 @@ async function vWd(){
   if(S.wdTab==='price') return vWdPrices(S.wdObjs);
   if(S.wdTab==='live') return vWdLive();
   if(S.wdTab==='salt') return vWdSalt();
+  if(S.wdTab==='arch') return vWdArch();
   const list=S.wdObjs, mine=wdMyRoutes();
   const routes=[...S.wdRoutes].sort((a,b)=>(mine.includes(b.id)-mine.includes(a.id))||(a.id-b.id));
   const noRoute=list.filter(o=>!o.wd_route||!wdRoute(o.wd_route));
@@ -924,7 +1043,7 @@ async function saveWdJob(oid){
     if(f){ const blob=await stampImage(f,now,(o.name||'')+' · '+t('wd')); path=`${oid}/wd-${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
       const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false}); if(up.error) throw up.error;
       chk(await sb.from('photos').insert({object_id:oid,path,taken_at:now.toISOString(),uploaded_by:S.me.id})); }
-    chk(await sb.from('wd_jobs').insert({object_id:oid,worker_id:S.me.id,done_at:now.toISOString(),kind,salt_kg:salt===''?null:Number(salt),photo_path:path,note:val('wjn')||null}));
+    chk(await sb.from('wd_jobs').insert({object_id:oid,route_id:o.wd_route||null,worker_id:S.me.id,done_at:now.toISOString(),kind,salt_kg:salt===''?null:Number(salt),photo_path:path,note:val('wjn')||null}));
     try{ await sb.from('wd_status').delete().eq('worker_id',S.me.id); }catch(e){}
     closeModal(); toast(t('saved')); vWd();
   }catch(e){ $('#wjsave').disabled=false; toast(errMsg(e),5000); }
@@ -1670,6 +1789,7 @@ function openProfile(){
    <label>${t('language')}</label><select id="pl">${LANGS.map(l=>`<option value="${l}" ${l===LANG?'selected':''}>${LNAMES[l]}</option>`).join('')}</select>
    ${installBtn()}
    <div id="pbanner"></div>
+   <div class="card small" style="background:#f3fbf3;border-color:#a5d6b4">${t('soundHint')}<div style="margin-top:8px"><button class="btn g sm" onclick="playChime()">${t('soundTest')}</button></div></div>
    <div class="mact"><button class="btn l" onclick="closeModal()">${t('cancel')}</button><button class="btn" onclick="saveProfile()">${t('save')}</button></div>
    <div style="margin-top:12px">${contactCard()}</div>
    <div class="mact" style="border-top:1px solid var(--line);padding-top:14px;justify-content:space-between"><button class="btn l" onclick="logout()">⎋ ${t('logout')}</button>${m.role==='owner'?'':`<button class="btn r sm" onclick="deleteAccountForm()">🗑 ${t('deleteAccount')}</button>`}</div>`);
