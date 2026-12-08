@@ -217,6 +217,9 @@ const L = {
  wdKindCheckShort:['Kontrolle', 'Inspection', 'Kontrola', 'Kontrol', 'Kontrola'],
  wdNotDone:['NICHT ERLEDIGT', 'NOT DONE', 'NIJE URAĐENO', 'YAPILMADI', 'NIJE OBAVLJENO'],
  wdDoneBig:['ERLEDIGT', 'DONE', 'URAĐENO', 'TAMAM', 'OBAVLJENO'],
+ wdJoin:['🙋 Ich fahre diese Route', '🙋 I drive this route', '🙋 Vozim ovu rutu', '🙋 Bu rotayı sürüyorum', '🙋 Vozim ovu rutu'],
+ wdLeave:['Von Route abmelden', 'Leave route', 'Odjavi se sa rute', 'Rotadan çık', 'Odjavi se s rute'],
+ wdJoinHint:['Wähle selbst deine Route: tippe bei der Route, die du fährst, auf „Ich fahre diese Route“. Alle sehen, wer welche Route macht.', 'Pick your route yourself: tap “I drive this route”. Everyone sees who does which route.', 'Sam izaberi rutu: kod rute koju voziš pritisni „Vozim ovu rutu“. Svi vide ko vozi koju rutu.', 'Rotanı kendin seç.', 'Sam odaberi rutu: kod rute koju voziš pritisni „Vozim ovu rutu“. Svi vide tko vozi koju rutu.'],
  wdGoBtn:['Ich fahre hin', 'I am driving there', 'Krećem tamo', 'Gidiyorum', 'Krećem tamo'],
  wdGoStop:['Fahrt beenden', 'Stop driving', 'Prekini vožnju', 'Sürüşü bitir', 'Prekini vožnju'],
  wdDriving:['fährt hin', 'on the way', 'vozi ka objektu', 'yolda', 'vozi prema objektu'],
@@ -850,6 +853,9 @@ function wdCard(o,i){
     <button class="btn ${meGo?'r':'l'} sm" onclick="wdGo('${o.id}',${meGo?'true':'false'})">${meGo?'⏹ '+t('wdGoStop'):'🚗 '+t('wdGoBtn')}</button>
     <button class="btn g sm" onclick="wdJobForm('${o.id}')">✅ ${t('wdDoneBtn')}</button></div></div>`;
 }
+async function wdJoinRoute(rid,joining){
+  try{ const r=await sb.rpc('wd_route_toggle',{rid,joining}); if(r.error) throw r.error; toast(t('saved')); vWd(); }catch(e){ toast(errMsg(e),5000); }
+}
 async function wdGo(oid,stop){
   try{
     if(stop) chk(await sb.from('wd_status').delete().eq('worker_id',S.me.id));
@@ -879,7 +885,7 @@ async function vWd(){
     return `<div class="card" style="background:#eef6ff;border-color:#bcd0f3;margin-top:14px">
      <div class="row"><b class="grow" style="font-size:16px">${r?`${t('wdRoute')} ${r.id}: ${esc(r.name)}`:t('wdNoRoute')}</b>${r&&mine.includes(r.id)?`<span class="badge b-done">⭐ ${t('wdMine')}</span>`:''}</div>
      ${r?`<div class="small" style="margin-top:4px">${esc(r.vehicle||'')} · 👷 ${(r.worker_ids||[]).length?(r.worker_ids).map(pname).map(esc).join(', '):`<b style="color:var(--red)">${t('wdNoWorker')}</b>`}</div>`:''}
-     <div class="row" style="margin-top:8px;gap:6px"><span class="badge ${d===os.length&&os.length?'b-done':''}">✅ ${d}/${os.length}</span><span class="grow"></span>${links.map((l,i)=>`<a class="btn g sm" href="${esc(l)}" target="_blank" rel="noopener">🧭 ${t('wdStartRoute')}${links.length>1?` ${i+1}/${links.length}`:''}</a>`).join('')}${owner&&r?`<button class="btn l sm" onclick="wdRouteForm(${r.id})">✏️</button>`:''}</div></div>
+     <div class="row" style="margin-top:8px;gap:6px"><span class="badge ${d===os.length&&os.length?'b-done':''}">✅ ${d}/${os.length}</span><span class="grow"></span>${links.map((l,i)=>`<a class="btn g sm" href="${esc(l)}" target="_blank" rel="noopener">🧭 ${t('wdStartRoute')}${links.length>1?` ${i+1}/${links.length}`:''}</a>`).join('')}${r?(mine.includes(r.id)?`<button class="btn r sm" onclick="wdJoinRoute(${r.id},false)">✖ ${t('wdLeave')}</button>`:`<button class="btn sm" onclick="wdJoinRoute(${r.id},true)">${t('wdJoin')}</button>`):''}${owner&&r?`<button class="btn l sm" onclick="wdRouteForm(${r.id})">✏️</button>`:''}</div></div>
      ${os.map((o,i)=>wdCard(o,i)).join('')}`; };
   main(`${wdHead(owner?`<button class="btn g sm" onclick="objectForm(null,true)">${t('wdNew')}</button>`:'')}
    <div class="stats">
@@ -889,6 +895,7 @@ async function vWd(){
    </div>
    ${wdDrivingCard()}
    <div class="small" style="margin:6px 0">${t('wdLegend')}</div>
+   ${!owner&&!mine.length?`<div class="card" style="background:#eef6ff;border-color:#bcd0f3">🙋 ${t('wdJoinHint')}</div>`:''}
    ${weatherCard()}
    ${routes.map(r=>{ const os=list.filter(o=>o.wd_route===r.id); return os.length?sec(r,os):''; }).join('')}
    ${noRoute.length?sec(null,noRoute):''}
