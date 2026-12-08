@@ -213,6 +213,16 @@ const L = {
  wdSaltStock:['Streusalz-Bestand', 'Salt stock', 'Zaliha soli', 'Tuz stoku', 'Zaliha soli'],
  wdKind:['Was wurde gemacht?', 'What was done?', 'Šta je urađeno?', 'Ne yapıldı?', 'Što je napravljeno?'],
  wdKindFull:['Räumen + Streuen', 'Clear + grit', 'Čišćenje + posipanje', 'Temizleme + tuzlama', 'Čišćenje + posipanje'],
+ wdKindCheck:['Nur Kontrolle (keine Maßnahme nötig)', 'Inspection only (nothing needed)', 'Samo kontrola (nije trebalo ništa)', 'Sadece kontrol', 'Samo kontrola (nije trebalo ništa)'],
+ wdKindCheckShort:['Kontrolle', 'Inspection', 'Kontrola', 'Kontrol', 'Kontrola'],
+ wdNotDone:['NICHT ERLEDIGT', 'NOT DONE', 'NIJE URAĐENO', 'YAPILMADI', 'NIJE OBAVLJENO'],
+ wdDoneBig:['ERLEDIGT', 'DONE', 'URAĐENO', 'TAMAM', 'OBAVLJENO'],
+ wdGoBtn:['Ich fahre hin', 'I am driving there', 'Krećem tamo', 'Gidiyorum', 'Krećem tamo'],
+ wdGoStop:['Fahrt beenden', 'Stop driving', 'Prekini vožnju', 'Sürüşü bitir', 'Prekini vožnju'],
+ wdDriving:['fährt hin', 'on the way', 'vozi ka objektu', 'yolda', 'vozi prema objektu'],
+ wdOnTheWay:['🚗 Unterwegs jetzt', '🚗 On the road now', '🚗 Trenutno na putu', '🚗 Şu an yolda', '🚗 Trenutno na putu'],
+ wdNobodyDriving:['Gerade fährt niemand.', 'Nobody is driving right now.', 'Trenutno niko ne vozi.', 'Şu an kimse yolda değil.', 'Trenutno nitko ne vozi.'],
+ wdLegend:['🟥 Rot = noch nicht erledigt · 🟩 Grün = erledigt (aktuelle Schicht) · 🚗 = Mitarbeiter fährt gerade hin', '🟥 Red = not done yet · 🟩 Green = done (current shift) · 🚗 = worker is driving there', '🟥 Crveno = još nije urađeno · 🟩 Zeleno = urađeno (ova smena) · 🚗 = radnik upravo vozi tamo', '🟥 Kırmızı = yapılmadı · 🟩 Yeşil = yapıldı · 🚗 = yolda', '🟥 Crveno = još nije obavljeno · 🟩 Zeleno = obavljeno (ova smjena) · 🚗 = radnik upravo vozi tamo'],
  wdKindSalt:['Nur Streuen', 'Gritting only', 'Samo posipanje', 'Sadece tuzlama', 'Samo posipanje'],
  wdSaltUsed:['Streusalz verbraucht', 'Salt used', 'Potrošeno soli', 'Kullanılan tuz', 'Potrošeno soli'],
  wdPhoto:['Foto (Nachweis)', 'Photo (proof)', 'Fotografija (dokaz)', 'Fotoğraf (kanıt)', 'Fotografija (dokaz)'],
@@ -790,6 +800,7 @@ function drawObjList(){
 }
 
 /* ================= Winterdienst (eigene Sektion) ================= */
+function wdAutoRefresh(){ if(S.wdTimer) return; S.wdTimer=setInterval(()=>{ if(S.view!=='wd'){ clearInterval(S.wdTimer); S.wdTimer=null; return; } if(document.hidden||$('#mbg')||!['obj','live'].includes(S.wdTab||'obj')) return; const y=window.scrollY; vWd().then(()=>window.scrollTo(0,y)).catch(()=>{}); },30000); }
 const WD_BASE='Villmatstraße 39, 74076 Heilbronn';
 const eur = n => (n==null||n==='')?'–':Number(n).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 const kg = n => (Math.round((Number(n)||0)*10)/10).toLocaleString('de-DE')+' kg';
@@ -802,6 +813,7 @@ async function wdLoad(){
     sb.from('wd_jobs').select('*').gte('done_at',wdShiftStart().toISOString()).order('done_at',{ascending:false}),
     owner?sb.from('object_workers').select('object_id,worker_id'):Promise.resolve({data:[]})]);
   S.wdObjs=chk(objs)||[]; S.wdRoutes=chk(rt)||[]; S.wdToday=chk(jobs)||[];
+  try{ const st=await sb.from('wd_status').select('*'); const lim=Date.now()-3*36e5; S.wdStatus=(st.data||[]).filter(x=>x.object_id&&new Date(x.started_at).getTime()>lim); }catch(e){ S.wdStatus=[]; }
   S.objs=S.objs&&S.objs.length>S.wdObjs.length?S.objs:S.wdObjs;
   if(owner){ S.objW={}; (chk(ow)||[]).forEach(x=>(S.objW[x.object_id]=S.objW[x.object_id]||[]).push(x.worker_id)); }
   await loadWeather();
@@ -821,19 +833,40 @@ function wdRouteLinks(os){
   return links;
 }
 function wdDoneOf(oid){ return (S.wdToday||[]).filter(j=>j.object_id===oid); }
+const wdDrivers = oid => (S.wdStatus||[]).filter(x=>x.object_id===oid);
+const wdKindLbl = k => k==='streuen'?'🧂 '+t('wdKindSalt'):k==='kontrolle'?'👁 '+t('wdKindCheckShort'):'❄🧹 '+t('wdKindFull');
 function wdCard(o,i){
-  const owner=S.me.role==='owner', done=wdDoneOf(o.id), last=done[0];
-  return `<div class="card obj wd" style="${done.length?'border-left-color:var(--green);background:linear-gradient(90deg,#e8f7ee,#fff 55%)':''}">
-   <div class="row"><div class="ot grow click" onclick="go('obj','${o.id}')">${i!=null?`<span class="badge" style="min-width:22px;text-align:center">${i+1}</span> `:''}${esc(o.name)} ${o.wd_prio?`<span class="badge b-red">⏰ ${esc(o.wd_prio)}</span>`:''} ${snowBadge(o)}</div></div>
+  const owner=S.me.role==='owner', done=wdDoneOf(o.id), last=done[0], drv=wdDrivers(o.id), meGo=drv.some(x=>x.worker_id===S.me.id);
+  const ok=done.length>0;
+  const sty=ok?'border:2px solid var(--green);border-left:10px solid var(--green);background:#dff3df':'border:2px solid var(--red);border-left:10px solid var(--red);background:#fde3e3';
+  return `<div class="card obj" style="${sty}">
+   <div class="row"><div class="ot grow click" onclick="go('obj','${o.id}')">${i!=null?`<span class="badge" style="min-width:22px;text-align:center;background:${ok?'var(--green)':'var(--red)'};color:#fff">${i+1}</span> `:''}${esc(o.name)} ${o.wd_prio?`<span class="badge b-red">⏰ ${esc(o.wd_prio)}</span>`:''} ${snowBadge(o)}</div>
+    <span class="badge" style="background:${ok?'var(--green)':'var(--red)'};color:#fff;font-weight:800">${ok?'✅ '+t('wdDoneBig'):'⛔ '+t('wdNotDone')}</span></div>
    <div class="row" style="margin-top:2px"><div class="muted grow">📍 ${esc(oaddr(o))}</div>${driveBtn(o,'sm')}</div>
    ${o.description?`<div class="small" style="margin-top:4px">🧹 ${esc(o.description)}</div>`:''}
    ${owner&&o.customer?`<div class="small muted" style="margin-top:2px">🏢 ${esc(o.customer)}</div>`:''}
-   <div class="row" style="margin-top:8px;gap:6px">${last?`<span class="badge b-done">✅ ${fmtT(last.done_at)} · ${esc(pname(last.worker_id))}${done.length>1?` · ${done.length}×`:''}</span>`:`<span class="badge b-open">⏳ ${t('wdOpen')}</span>`}<span class="grow"></span><button class="btn g sm" onclick="wdJobForm('${o.id}')">✅ ${t('wdDoneBtn')}</button></div></div>`;
+   ${drv.length?`<div style="margin-top:6px"><span class="badge" style="background:#fff3c4;color:#7a5200;font-weight:700">🚗 ${drv.map(x=>esc(pname(x.worker_id))).join(', ')} – ${t('wdDriving')} (${fmtT(drv[0].started_at)})</span></div>`:''}
+   <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap">${last?`<span class="badge b-done">${fmtT(last.done_at)} · ${esc(pname(last.worker_id))} · ${wdKindLbl(last.kind)}${done.length>1?` · ${done.length}×`:''}</span>`:''}<span class="grow"></span>
+    <button class="btn ${meGo?'r':'l'} sm" onclick="wdGo('${o.id}',${meGo?'true':'false'})">${meGo?'⏹ '+t('wdGoStop'):'🚗 '+t('wdGoBtn')}</button>
+    <button class="btn g sm" onclick="wdJobForm('${o.id}')">✅ ${t('wdDoneBtn')}</button></div></div>`;
+}
+async function wdGo(oid,stop){
+  try{
+    if(stop) chk(await sb.from('wd_status').delete().eq('worker_id',S.me.id));
+    else { chk(await sb.from('wd_status').upsert({worker_id:S.me.id,object_id:oid,started_at:new Date().toISOString()}));
+      const o=(S.wdObjs||[]).find(x=>x.id===oid); if(o&&oaddr(o)) window.open('https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(oaddr(o)),'_blank'); }
+    vWd();
+  }catch(e){ toast(errMsg(e),5000); }
+}
+function wdDrivingCard(){
+  const st=S.wdStatus||[];
+  return `<div class="card" style="background:#fffbe6;border-color:#f1d29b"><b>${t('wdOnTheWay')}</b>${st.length?st.map(x=>{ const o=(S.wdObjs||[]).find(y=>y.id===x.object_id)||{}; return `<div class="row small" style="margin-top:4px"><span class="grow">🚗 <b>${esc(pname(x.worker_id))}</b> → ${esc(o.name||'')}</span><span class="muted">${fmtT(x.started_at)}</span></div>`; }).join(''):`<div class="small muted" style="margin-top:4px">${t('wdNobodyDriving')}</div>`}</div>`;
 }
 async function vWd(){
   const owner=S.me.role==='owner'; S.wdTab=S.wdTab||'obj';
   if(!owner&&(S.wdTab==='price'||S.wdTab==='salt')) S.wdTab='obj';
   try{ await wdLoad(); }catch(e){ main(`<h1>${t('wdTitle')}</h1><div class="card err">${t('wdDbMissing')}<div class="small muted">${esc(errMsg(e))}</div></div>`); return; }
+  wdAutoRefresh();
   if(S.wdTab==='price') return vWdPrices(S.wdObjs);
   if(S.wdTab==='live') return vWdLive();
   if(S.wdTab==='salt') return vWdSalt();
@@ -854,6 +887,8 @@ async function vWd(){
     <div class="stat ${doneN===list.length&&list.length?'g':''}" onclick="S.wdTab='live';vWd()"><div class="n">✅ ${doneN}/${list.length}</div><div class="muted">${t('wdDoneToday')}</div></div>
     ${owner?`<div class="stat" onclick="S.wdTab='salt';vWd()" style="${salt&&salt.low?'background:#fdecec;border-color:#f3b4b4':''}"><div class="n">🧂 ${salt?kg(salt.stock):'–'}</div><div class="muted">${t('wdSaltStock')}${salt&&salt.low?' ⚠':''}</div></div>`:''}
    </div>
+   ${wdDrivingCard()}
+   <div class="small" style="margin:6px 0">${t('wdLegend')}</div>
    ${weatherCard()}
    ${routes.map(r=>{ const os=list.filter(o=>o.wd_route===r.id); return os.length?sec(r,os):''; }).join('')}
    ${noRoute.length?sec(null,noRoute):''}
@@ -863,7 +898,7 @@ function wdJobForm(oid){
   const o=(S.wdObjs||[]).find(x=>x.id===oid)||{};
   modal(`<h3>✅ ${esc(o.name||'')}</h3><div class="small muted">📍 ${esc(oaddr(o))}</div>
    <label>${t('wdKind')}</label>
-   <div class="chips" id="wjk"><label class="chip on" style="display:inline-flex;margin:0"><input type="radio" name="wjk" value="voll" checked style="display:none" onchange="wjkSel()">❄🧹 ${t('wdKindFull')}</label><label class="chip" style="display:inline-flex;margin:0"><input type="radio" name="wjk" value="streuen" style="display:none" onchange="wjkSel()">🧂 ${t('wdKindSalt')}</label></div>
+   <div class="chips" id="wjk"><label class="chip on" style="display:inline-flex;margin:0"><input type="radio" name="wjk" value="voll" checked style="display:none" onchange="wjkSel()">❄🧹 ${t('wdKindFull')}</label><label class="chip" style="display:inline-flex;margin:0"><input type="radio" name="wjk" value="streuen" style="display:none" onchange="wjkSel()">🧂 ${t('wdKindSalt')}</label><label class="chip" style="display:inline-flex;margin:0"><input type="radio" name="wjk" value="kontrolle" style="display:none" onchange="wjkSel()">👁 ${t('wdKindCheck')}</label></div>
    <label>${t('wdSaltUsed')} (kg)</label><input id="wjs" type="number" inputmode="decimal" step="0.5" min="0" placeholder="z. B. 10">
    <label>📷 ${t('wdPhoto')}</label><input id="wjp" type="file" accept="image/*" capture="environment">
    <div class="small muted">${t('wdPhotoHint')}</div>
@@ -874,7 +909,7 @@ function wjkSel(){ document.querySelectorAll('#wjk label').forEach(l=>l.classLis
 async function saveWdJob(oid){
   const kind=(document.querySelector('input[name=wjk]:checked')||{}).value||'voll';
   const salt=val('wjs').replace(',','.'); const f=$('#wjp').files[0];
-  if(!f&&!confirm(t('wdNoPhotoConfirm'))) return;
+  if(!f&&kind!=='kontrolle'&&!confirm(t('wdNoPhotoConfirm'))) return;
   $('#wjsave').disabled=true; toast(t('uploading'),60000);
   try{
     const o=(S.wdObjs||[]).find(x=>x.id===oid)||{}; const now=new Date(); let path=null;
@@ -882,6 +917,7 @@ async function saveWdJob(oid){
       const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false}); if(up.error) throw up.error;
       chk(await sb.from('photos').insert({object_id:oid,path,taken_at:now.toISOString(),uploaded_by:S.me.id})); }
     chk(await sb.from('wd_jobs').insert({object_id:oid,worker_id:S.me.id,done_at:now.toISOString(),kind,salt_kg:salt===''?null:Number(salt),photo_path:path,note:val('wjn')||null}));
+    try{ await sb.from('wd_status').delete().eq('worker_id',S.me.id); }catch(e){}
     closeModal(); toast(t('saved')); vWd();
   }catch(e){ $('#wjsave').disabled=false; toast(errMsg(e),5000); }
 }
@@ -891,11 +927,12 @@ async function vWdLive(){
   const rows=[...S.wdRoutes,null].map(r=>{ const os=byRoute(r); if(!os.length) return ''; const d=os.filter(o=>wdDoneOf(o.id).length).length; const pct=Math.round(d/os.length*100);
     return `<div class="card"><div class="row"><b class="grow">${r?`${t('wdRoute')} ${r.id}: ${esc(r.name)}`:t('wdNoRoute')}</b><b>${d}/${os.length}</b></div>
      <div style="height:8px;background:#eee;border-radius:6px;margin:8px 0;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--green)"></div></div>
-     <div class="small">${os.map(o=>{ const j=wdDoneOf(o.id)[0]; return `<div class="row" style="padding:3px 0;border-bottom:1px dashed #eee"><span class="grow">${j?'✅':'⏳'} ${esc(o.name)}</span><span class="muted">${j?fmtT(j.done_at)+' · '+esc(pname(j.worker_id)):''}</span></div>`; }).join('')}</div></div>`; }).join('');
+     <div class="small">${os.map(o=>{ const j=wdDoneOf(o.id)[0]; return `<div class="row" style="padding:3px 0;border-bottom:1px dashed #eee"><span class="grow" style="font-weight:600;color:${j?'var(--green2)':'var(--red)'}">${j?'🟩':'🟥'} ${esc(o.name)}${wdDrivers(o.id).length?` <span class="badge" style="background:#fff3c4;color:#7a5200">🚗 ${wdDrivers(o.id).map(x=>esc(pname(x.worker_id))).join(', ')}</span>`:''}</span><span class="muted">${j?fmtT(j.done_at)+' · '+esc(pname(j.worker_id))+' · '+wdKindLbl(j.kind):''}</span></div>`; }).join('')}</div></div>`; }).join('');
   main(`${wdHead()}<div class="small muted" style="margin-bottom:8px">${t('wdShiftHint')} ${fmtDT(wdShiftStart())}</div>
    <div class="stats"><div class="stat"><div class="n">${jobs.length}</div><div class="muted">${t('wdJobsToday')}</div></div><div class="stat"><div class="n">${kg(jobs.reduce((s,j)=>s+(Number(j.salt_kg)||0),0))}</div><div class="muted">${t('wdSaltUsed')}</div></div></div>
+   ${wdDrivingCard()}
    ${rows}
-   ${jobs.length?`<h2>${t('wdLastJobs')}</h2>${jobs.slice(0,30).map(j=>{ const o=list.find(x=>x.id===j.object_id)||{}; return `<div class="card row"><div class="grow"><b>${esc(o.name||'')}</b><div class="small muted">${fmtT(j.done_at)} · ${esc(pname(j.worker_id))} · ${j.kind==='streuen'?'🧂 '+t('wdKindSalt'):'❄🧹 '+t('wdKindFull')}${j.salt_kg?` · ${kg(j.salt_kg)}`:''}${j.photo_path?' · 📷':''}</div>${j.note?`<div class="small">📝 ${esc(j.note)}</div>`:''}</div>${owner||j.worker_id===S.me.id?`<button class="btn l sm" onclick="wdDelJob('${j.id}')">🗑</button>`:''}</div>`; }).join('')}`:''}`);
+   ${jobs.length?`<h2>${t('wdLastJobs')}</h2>${jobs.slice(0,30).map(j=>{ const o=list.find(x=>x.id===j.object_id)||{}; return `<div class="card row"><div class="grow"><b>${esc(o.name||'')}</b><div class="small muted">${fmtT(j.done_at)} · ${esc(pname(j.worker_id))} · ${wdKindLbl(j.kind)}${j.salt_kg?` · ${kg(j.salt_kg)}`:''}${j.photo_path?' · 📷':''}</div>${j.note?`<div class="small">📝 ${esc(j.note)}</div>`:''}</div>${owner||j.worker_id===S.me.id?`<button class="btn l sm" onclick="wdDelJob('${j.id}')">🗑</button>`:''}</div>`; }).join('')}`:''}`);
 }
 async function wdDelJob(id){ if(!confirm(t('confirmDelete'))) return; try{ chk(await sb.from('wd_jobs').delete().eq('id',id)); vWd(); }catch(e){ toast(errMsg(e)); } }
 function wdRouteForm(id){
@@ -925,10 +962,10 @@ async function wdMonthJobs(){
   const r=await sb.from('wd_jobs').select('*').gte('done_at',from.toISOString()).lt('done_at',to.toISOString()).order('done_at');
   return chk(r)||[];
 }
-function wdCalc(o,p,js){ const nv=js.filter(j=>j.kind!=='streuen').length, ns=js.filter(j=>j.kind==='streuen').length;
+function wdCalc(o,p,js){ const nv=js.filter(j=>j.kind==='voll').length, ns=js.filter(j=>j.kind==='streuen').length, nk=js.filter(j=>j.kind==='kontrolle').length;
   const pe=Number(p.einsatz)||0, ps=p.einsatz_streuen!=null?Number(p.einsatz_streuen):pe;
   const hrs=p.stundensatz?((S.wdHours||{})[o.id]||0):0;
-  return {nv,ns,hrs,salt:js.reduce((s,j)=>s+(Number(j.salt_kg)||0),0),sum:(Number(p.pauschale)||0)+nv*pe+ns*ps+hrs*(Number(p.stundensatz)||0)}; }
+  return {nv,ns,nk,hrs,salt:js.reduce((s,j)=>s+(Number(j.salt_kg)||0),0),sum:(Number(p.pauschale)||0)+nv*pe+ns*ps+hrs*(Number(p.stundensatz)||0)}; }
 async function vWdPrices(list){
   const pr=await sb.from('wd_prices').select('*');
   if(pr.error){ main(`${wdHead()}<div class="card err">${t('wdDbMissing')}<div class="small muted">${esc(pr.error.message||'')}</div></div>`); return; }
@@ -950,7 +987,7 @@ async function vWdPrices(list){
        ${p.stundensatz!=null?`<span class="badge">⏱ ${eur(p.stundensatz)} / Std.</span>`:''}
        ${p.brutto?`<span class="badge b-red">${t('wdGross')}</span>`:''}</div>`:`<div style="margin-top:6px"><span class="badge b-red">⚠ ${t('wdNoPrice')}</span></div>`}
      ${p.note?`<div class="small" style="margin-top:4px">📝 ${esc(p.note)}</div>`:''}
-     <div class="row small" style="margin-top:6px;gap:8px"><span class="muted grow">${p.source?`🧾 ${esc(p.source)}`:''}</span>${p.stundensatz?`<span>⏱ <b>${c.hrs.toFixed(2).replace('.',',')} h</b></span>`:''}<span>❄🧹 <b>${c.nv}</b></span><span>🧂 <b>${c.ns}</b></span>${c.salt?`<span>${kg(c.salt)}</span>`:''}<span>${t('wdEst')}: <b>${eur(c.sum)}</b></span>${js.length?`<button class="btn l sm" onclick="wdReport('${o.id}')">📄 ${t('wdProof')}</button>`:''}</div></div>`; }).join('');
+     <div class="row small" style="margin-top:6px;gap:8px"><span class="muted grow">${p.source?`🧾 ${esc(p.source)}`:''}</span>${p.stundensatz?`<span>⏱ <b>${c.hrs.toFixed(2).replace('.',',')} h</b></span>`:''}<span>❄🧹 <b>${c.nv}</b></span><span>🧂 <b>${c.ns}</b></span>${c.nk?`<span>👁 <b>${c.nk}</b></span>`:''}${c.salt?`<span>${kg(c.salt)}</span>`:''}<span>${t('wdEst')}: <b>${eur(c.sum)}</b></span>${js.length?`<button class="btn l sm" onclick="wdReport('${o.id}')">📄 ${t('wdProof')}</button>`:''}</div></div>`; }).join('');
   main(`${wdHead()}
    <div class="card" style="background:#fff8ec;border-color:#f1d29b">🔒 <b>${t('wdPriceOnly')}</b><div class="small muted" style="margin-top:4px">${t('wdBillHint')}</div></div>
    <div class="row" style="margin:6px 0 10px;gap:8px"><input type="month" value="${S.wdMonth}" style="width:auto" onchange="S.wdMonth=this.value;vWd()"><span class="grow"></span><b>${t('wdTotal')}: ${eur(sum)}</b><button class="btn sm" onclick="wdReport(null)">📄 ${t('wdMonthReport')}</button></div>
@@ -965,9 +1002,9 @@ function wdReport(oid){
     if(oid==null&&!js.length&&!(p.pauschale)) return '';
     return `<h3>${e(o.name)}</h3><div class="s">${e(oaddr(o))}${withPrice&&o.customer?' · '+e(o.customer):''}</div>
      <table><tr><th>#</th><th>Datum</th><th>Uhrzeit</th><th>Leistung</th><th>Streugut</th><th>Mitarbeiter</th>${!withPrice?'<th>Foto</th>':''}</tr>
-     ${js.map((j,i)=>`<tr><td>${i+1}</td><td>${new Date(j.done_at).toLocaleDateString('de-DE')}</td><td>${new Date(j.done_at).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</td><td>${j.kind==='streuen'?'Streuen (Glättebekämpfung)':'Räumen und Streuen'}</td><td>${j.salt_kg?e(j.salt_kg)+' kg':''}</td><td>${e(pname(j.worker_id))}</td>${!withPrice?`<td>${j.photo_path?'✓':''}</td>`:''}</tr>`).join('')||`<tr><td colspan="7">Keine Einsätze in diesem Monat</td></tr>`}</table>
+     ${js.map((j,i)=>`<tr><td>${i+1}</td><td>${new Date(j.done_at).toLocaleDateString('de-DE')}</td><td>${new Date(j.done_at).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</td><td>${j.kind==='streuen'?'Streuen (Glättebekämpfung)':j.kind==='kontrolle'?'Kontrollgang (keine Maßnahme erforderlich)':'Räumen und Streuen'}</td><td>${j.salt_kg?e(j.salt_kg)+' kg':''}</td><td>${e(pname(j.worker_id))}</td>${!withPrice?`<td>${j.photo_path?'✓':''}</td>`:''}</tr>`).join('')||`<tr><td colspan="7">Keine Einsätze in diesem Monat</td></tr>`}</table>
      ${withPrice&&p.stundensatz?`<div class="sum">Nach Aufwand: ${c.hrs.toFixed(2).replace('.',',')} Std. × ${eur(p.stundensatz)}</div>`:''}
-     ${withPrice?`<div class="sum">Pauschale ${eur(p.pauschale)} · Räumen+Streuen ${c.nv} × ${eur(p.einsatz)} · Streuen ${c.ns} × ${eur(p.einsatz_streuen!=null?p.einsatz_streuen:p.einsatz)} → <b>${eur(c.sum)} netto</b>${p.brutto?' (Preise brutto!)':''}</div>`:''}`; }).join('');
+     ${withPrice?`<div class="sum">Pauschale ${eur(p.pauschale)} · Räumen+Streuen ${c.nv} × ${eur(p.einsatz)} · Streuen ${c.ns} × ${eur(p.einsatz_streuen!=null?p.einsatz_streuen:p.einsatz)}${c.nk?` · Kontrollen ${c.nk} (nicht berechnet)`:''} → <b>${eur(c.sum)} netto</b>${p.brutto?' (Preise brutto!)':''}</div>`:''}`; }).join('');
   const html=`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${withPrice?'Winterdienst Abrechnung':'Einsatznachweis Winterdienst'} ${e(mon)}</title>
    <style>body{font-family:Arial,sans-serif;color:#222;margin:28px;font-size:12px}h1{color:#1565c0;font-size:20px;margin:0}h3{margin:18px 0 2px;color:#1565c0}.s{color:#666;margin-bottom:6px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:4px 6px;text-align:left}th{background:#e8f1fb}.sum{margin-top:6px;text-align:right}.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #43a047;padding-bottom:8px;margin-bottom:10px}.ft{margin-top:24px;color:#666;font-size:11px}@media print{button{display:none}}</style></head><body>
    <div class="hd"><div><h1>${withPrice?'Winterdienst – Abrechnung (intern)':'Einsatznachweis Winterdienst'}</h1><div>${e(mon)}</div></div><div style="text-align:right">Cvijetic Hausmeisterservice<br>Villmatstraße 39 · 74076 Heilbronn<br>Tel./WhatsApp +49 172 7061767<br>info@hausmeister-cvijetic.de</div></div>
