@@ -28,7 +28,7 @@ header{position:sticky;top:0;z-index:20;background:var(--blue);color:#fff;displa
 main{max-width:860px;margin:0 auto;padding:16px 16px 110px}
 nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 nav.bottom .in{display:flex;max-width:860px;width:100%}
-.nb{flex:1;background:none;border:0;padding:8px 2px 9px;font-size:11px;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;border:0;padding:8px 1px 9px;font-size:10.5px;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 .nb span{font-size:20px;line-height:1.1}
 .nb.on{color:var(--blue);font-weight:700}
 .tbar{position:sticky;top:56px;z-index:15;background:var(--green);color:#fff;display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer}
@@ -305,6 +305,12 @@ const L = {
  addPhoto:['📷 Foto','📷 Photo','📷 Fotografija','📷 Fotoğraf','📷 Fotografija'],
  noPhotos:['Noch keine Fotos.','No photos yet.','Još nema fotografija.','Henüz fotoğraf yok.','Još nema fotografija.'],
  uploading:['Fotos werden hochgeladen…','Uploading photos…','Otpremanje fotografija…','Fotoğraflar yükleniyor…','Učitavanje fotografija…'],
+ nav_photos:['Fotos','Photos','Slike','Fotoğraflar','Slike'],
+ phTitle:['📷 Alle Fotos','📷 All photos','📷 Sve slike sa terena','📷 Tüm fotoğraflar','📷 Sve slike s terena'],
+ phToday:['Heute','Today','Danas','Bugün','Danas'], ph7:['7 Tage','7 days','7 dana','7 gün','7 dana'], ph30:['30 Tage','30 days','30 dana','30 gün','30 dana'], phAllTime:['Alle','All','Sve','Tümü','Sve'],
+ phWd:['❄ Winterdienst','❄ Winter service','❄ Zimska služba','❄ Kış hizmeti','❄ Zimska služba'], phWork:['🧹 Arbeiten','🧹 Work','🧹 Radovi','🧹 İşler','🧹 Radovi'], phAllTypes:['Alle Arten','All types','Sve vrste','Tüm türler','Sve vrste'],
+ phAllObj:['Alle Objekte','All properties','Svi objekti','Tüm binalar','Svi objekti'], phAllW:['Alle Mitarbeiter','All workers','Svi radnici','Tüm çalışanlar','Svi radnici'],
+ phCount:['Fotos','photos','slika','fotoğraf','slika'], phMore:['Ältere Fotos laden','Load older photos','Učitaj starije slike','Daha eski fotoğraflar','Učitaj starije slike'], phToObj:['🏢 Zum Objekt','🏢 Open property','🏢 Otvori objekat','🏢 Binaya git','🏢 Otvori objekt'],
  uploaded:['Fotos gespeichert','Photos saved','Fotografije sačuvane','Fotoğraflar kaydedildi','Fotografije spremljene'],
  newRequest:['📦 Material anfordern','📦 Request material','📦 Zatraži materijal','📦 Malzeme iste','📦 Zatraži materijal'],
  item:['Was wird benötigt?','What is needed?','Šta je potrebno?','Ne gerekiyor?','Što je potrebno?'],
@@ -677,11 +683,11 @@ async function logout(){ clearInterval(S.tick); await sb.auth.signOut(); }
 /* ================= Gerüst ================= */
 function navItems(){
   const r=S.me.role;
-  if(r==='owner') return [['dash','🏠','nav_dash'],['plan','📅','nav_plan'],['objects','🏢','nav_objects'],['wd','❄️','nav_wd'],['tasks','✅','nav_tasks'],['hours','⏱','nav_hours'],['mat','📦','nav_mat'],['team','👥','nav_team']];
-  if(r==='worker') return [['plan','📅','nav_plan'],['objects','🏢','nav_objects'],['wd','❄️','nav_wd'],['tasks','✅','nav_tasks'],['hours','⏱','nav_hours'],['mat','📦','nav_mat']];
-  return [['objects','🏢','nav_objects'],['plan','📅','nav_plan'],['tasks','✅','nav_tasks']];
+  if(r==='owner') return [['dash','🏠','nav_dash'],['plan','📅','nav_plan'],['objects','🏢','nav_objects'],['wd','❄️','nav_wd'],['tasks','✅','nav_tasks'],['photos','📷','nav_photos'],['hours','⏱','nav_hours'],['mat','📦','nav_mat'],['team','👥','nav_team']];
+  if(r==='worker') return [['plan','📅','nav_plan'],['objects','🏢','nav_objects'],['wd','❄️','nav_wd'],['tasks','✅','nav_tasks'],['photos','📷','nav_photos'],['hours','⏱','nav_hours'],['mat','📦','nav_mat']];
+  return [['objects','🏢','nav_objects'],['plan','📅','nav_plan'],['tasks','✅','nav_tasks'],['photos','📷','nav_photos']];
 }
-function go(view,param){ if(view==='obj'&&(S.view==='wd'||S.view==='objects')) S.backTo=S.view; else if(view!=='obj') S.backTo=null; S.view=view; S.param=param||null; route(); window.scrollTo(0,0); }
+function go(view,param){ if(view==='obj'&&(S.view==='wd'||S.view==='objects'||S.view==='photos')) S.backTo=S.view; else if(view!=='obj') S.backTo=null; S.view=view; S.param=param||null; route(); window.scrollTo(0,0); }
 function shell(){
   const first=(S.me.full_name||'').split(' ')[0]||'Profil';
   const navView = S.view==='obj' ? (S.backTo||'objects') : S.view;
@@ -694,7 +700,7 @@ function shell(){
 async function route(){
   if(!S.me) return;
   shell();
-  const V={dash:vDash,plan:vPlan,objects:vObjects,wd:vWd,obj:vObj,tasks:vTasks,hours:vHours,mat:vMat,team:vTeam};
+  const V={dash:vDash,plan:vPlan,objects:vObjects,wd:vWd,obj:vObj,tasks:vTasks,photos:vPhotos,hours:vHours,mat:vMat,team:vTeam};
   const f=V[S.view]||vObjects;
   try{ await f(S.param); }catch(e){ $('#main').innerHTML=`<div class="card"><div class="err">${esc(errMsg(e))}</div><div class="mact"><button class="btn" onclick="route()">${t('refresh')}</button></div></div>`; }
 }
@@ -1059,7 +1065,8 @@ async function vWdLive(){
    <div class="stats"><div class="stat"><div class="n">${jobs.length}</div><div class="muted">${t('wdJobsToday')}</div></div><div class="stat"><div class="n">${kg(jobs.reduce((s,j)=>s+(Number(j.salt_kg)||0),0))}</div><div class="muted">${t('wdSaltUsed')}</div></div></div>
    ${wdDrivingCard()}
    ${rows}
-   ${jobs.length?`<h2>${t('wdLastJobs')}</h2>${jobs.slice(0,30).map(j=>{ const o=list.find(x=>x.id===j.object_id)||{}; return `<div class="card row"><div class="grow"><b>${esc(o.name||'')}</b><div class="small muted">${fmtT(j.done_at)} · ${esc(pname(j.worker_id))} · ${wdKindLbl(j.kind)}${j.salt_kg?` · ${kg(j.salt_kg)}`:''}${j.photo_path?' · 📷':''}</div>${j.note?`<div class="small">📝 ${esc(j.note)}</div>`:''}</div>${owner||j.worker_id===S.me.id?`<button class="btn l sm" onclick="wdDelJob('${j.id}')">🗑</button>`:''}</div>`; }).join('')}`:''}`);
+   ${jobs.length?`<h2>${t('wdLastJobs')}</h2>${jobs.slice(0,30).map(j=>{ const o=list.find(x=>x.id===j.object_id)||{}; return `<div class="card row"><div class="grow"><b>${esc(o.name||'')}</b><div class="small muted">${fmtT(j.done_at)} · ${esc(pname(j.worker_id))} · ${wdKindLbl(j.kind)}${j.salt_kg?` · ${kg(j.salt_kg)}`:''}</div>${j.note?`<div class="small">📝 ${esc(j.note)}</div>`:''}</div>${j.photo_path?`<div class="ph" style="width:64px;flex:0 0 64px" onclick="openPhotoPath('${esc(j.photo_path)}')"><img data-p="${esc(j.photo_path)}" alt=""></div>`:''}${owner||j.worker_id===S.me.id?`<button class="btn l sm" onclick="wdDelJob('${j.id}')">🗑</button>`:''}</div>`; }).join('')}`:''}`);
+  fillThumbs();
 }
 async function wdDelJob(id){ if(!confirm(t('confirmDelete'))) return; try{ chk(await sb.from('wd_jobs').delete().eq('id',id)); vWd(); }catch(e){ toast(errMsg(e)); } }
 function wdRouteForm(id){
@@ -1421,6 +1428,44 @@ async function vTasks(){
   ${list.length?list.map(taskCard).join(''):`<div class="empty">${t('noTasks')}</div>`}`);
 }
 
+/* ================= Fotos – Galerie (alle Fotos vom Einsatzort, nach Tag und Objekt sortiert) ================= */
+async function signPaths(paths,sec){ const u={}; for(let i=0;i<paths.length;i+=100){ const r=await sb.storage.from('photos').createSignedUrls(paths.slice(i,i+100),sec||3600); (r.data||[]).forEach((x,k)=>{ if(x.signedUrl) u[paths[i+k]]=x.signedUrl; }); } return u; }
+async function fillThumbs(){ const els=[...document.querySelectorAll('img[data-p]:not([src])')]; if(!els.length) return; try{ const u=await signPaths([...new Set(els.map(e=>e.dataset.p))]); els.forEach(e=>{ if(u[e.dataset.p]) e.src=u[e.dataset.p]; }); }catch(e){} }
+async function openPhotoPath(path){ try{ const r=chk(await sb.from('photos').select('*, objects(name,address,city)').eq('path',path).maybeSingle()); const u=await signPaths([path]); S.curPhotos=[{...(r||{path,taken_at:null,uploaded_by:null}),url:u[path]}]; viewPhoto(0); }catch(e){ toast(errMsg(e)); } }
+async function vPhotos(){
+  const F=S.phF=S.phF||{range:'7',type:'',obj:'',w:'',lim:240};
+  const role=S.me.role;
+  if(!S.phObjs){ try{ S.phObjs=chk(await sb.from('objects').select('id,name').order('name'))||[]; }catch(e){ S.phObjs=[]; } }
+  let q=sb.from('photos').select('*, objects(name,address,city,winterdienst)').order('taken_at',{ascending:false}).limit(F.lim);
+  if(F.range!=='all'){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-(F.range==='0'?0:Number(F.range)-1)); q=q.gte('taken_at',d.toISOString()); }
+  if(F.type==='wd') q=q.like('path','%/wd-%'); else if(F.type==='work') q=q.not('path','like','%/wd-%');
+  if(F.obj) q=q.eq('object_id',F.obj);
+  if(F.w) q=q.eq('uploaded_by',F.w);
+  const pl=chk(await q)||[];
+  const u=await signPaths(pl.map(p=>p.path));
+  S.curPhotos=pl.map(p=>({...p,url:u[p.path]}));
+  const days=[]; let cur=null;
+  S.curPhotos.forEach((p,i)=>{ const k=isoDay(p.taken_at); if(!cur||cur.k!==k){ cur={k,d:p.taken_at,objs:[],m:{}}; days.push(cur); } let g=cur.m[p.object_id]; if(!g){ g=cur.m[p.object_id]={o:p.objects||{},id:p.object_id,items:[]}; cur.objs.push(g); } g.items.push(i); });
+  const chip=(k,v,l)=>`<button class="chip ${F[k]===v?'on':''}" onclick="S.phF.${k}='${v}';S.phF.lim=240;route()">${l}</button>`;
+  const dayLbl=d=>{ const x=new Date(d); const td=isoDay(new Date()), yd=isoDay(new Date(Date.now()-864e5)); const k=isoDay(x); return (k===td?t('today')+' · ':k===yd?'':'')+x.toLocaleDateString(loc(),{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}); };
+  main(`<h1>${t('phTitle')}</h1>
+   <div class="chips">${chip('range','0',t('phToday'))}${chip('range','7',t('ph7'))}${chip('range','30',t('ph30'))}${chip('range','all',t('phAllTime'))}</div>
+   <div class="chips">${chip('type','',t('phAllTypes'))}${chip('type','wd',t('phWd'))}${chip('type','work',t('phWork'))}</div>
+   <div class="row" style="gap:8px;margin-bottom:10px">
+    <select style="flex:1;min-width:140px" onchange="S.phF.obj=this.value;route()"><option value="">${t('phAllObj')}</option>${S.phObjs.map(o=>`<option value="${o.id}" ${F.obj===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select>
+    ${role!=='client'?`<select style="flex:1;min-width:140px" onchange="S.phF.w=this.value;route()"><option value="">${t('phAllW')}</option>${workers().map(w=>`<option value="${w.id}" ${F.w===w.id?'selected':''}>${esc(w.full_name||w.email)}</option>`).join('')}</select>`:''}
+   </div>
+   <div class="muted small" style="margin-bottom:6px">📷 <b>${pl.length}</b> ${t('phCount')}</div>
+   ${days.length?days.map(d=>`<h2 style="text-transform:capitalize">📅 ${esc(dayLbl(d.d))}<span class="sp"></span><span class="small muted" style="text-transform:none">${d.objs.reduce((s,g)=>s+g.items.length,0)} ${t('phCount')}</span></h2>
+     ${d.objs.map(g=>`<div class="card" style="padding:10px">
+       <div class="row click" style="margin-bottom:8px" onclick="go('obj','${g.id}')"><b class="grow">${g.o.winterdienst?'❄ ':''}${esc(g.o.name||'–')}</b><span class="small muted">${g.items.length} ›</span></div>
+       ${g.o.address?`<div class="small muted" style="margin:-4px 0 8px">📍 ${esc(oaddr(g.o))}</div>`:''}
+       <div class="grid">${g.items.map(i=>{ const p=S.curPhotos[i]; return `<div class="ph" onclick="viewPhoto(${i})">${p.url?`<img loading="lazy" src="${esc(p.url)}" alt="">`:''}<span>${fmtT(p.taken_at)} · ${esc((pname(p.uploaded_by)||'').split(' ')[0])}</span></div>`; }).join('')}</div>
+     </div>`).join('')}`).join('')
+   :`<div class="empty">${t('noPhotos')}</div>`}
+   ${pl.length>=F.lim?`<button class="btn l big" style="margin-top:12px" onclick="S.phF.lim+=240;route()">${t('phMore')}</button>`:''}`);
+}
+
 /* ================= Fotos ================= */
 async function loadImage(file){
   try{ return await createImageBitmap(file,{imageOrientation:'from-image'}); }
@@ -1459,8 +1504,12 @@ async function uploadPhotos(oid, files){
 function viewPhoto(i){
   const p=S.curPhotos[i]; if(!p) return;
   const canDel=S.me.role==='owner'||p.uploaded_by===S.me.id;
-  modal(`${p.url?`<img src="${esc(p.url)}" style="width:100%;border-radius:10px;display:block">`:''}
-  <div class="muted" style="margin-top:8px">${fmtDT(p.taken_at)} · ${esc(pname(p.uploaded_by))}</div>
+  const n=S.curPhotos.length, nav=n>1?`<div class="row" style="margin-top:8px"><button class="btn l sm" ${i>0?'':'disabled'} onclick="viewPhoto(${i-1})">‹</button><span class="grow center small muted">${i+1} / ${n}</span><button class="btn l sm" ${i<n-1?'':'disabled'} onclick="viewPhoto(${i+1})">›</button></div>`:'';
+  const on=p.objects&&p.objects.name;
+  modal(`${p.url?`<img src="${esc(p.url)}" style="width:100%;max-height:70vh;object-fit:contain;background:#111;border-radius:10px;display:block">`:''}${nav}
+  ${on?`<div style="margin-top:8px"><b>${String(p.path).includes('/wd-')?'❄ ':''}${esc(on)}</b>${p.objects.address?`<div class="small muted">📍 ${esc(oaddr(p.objects))}</div>`:''}</div>`:''}
+  <div class="muted" style="margin-top:4px">${fmtDT(p.taken_at)} · ${esc(pname(p.uploaded_by))}</div>
+  ${on&&S.view==='photos'?`<button class="btn l sm" style="margin-top:8px" onclick="closeModal();go('obj','${p.object_id}')">${t('phToObj')}</button>`:''}
   <div class="mact">${canDel?`<button class="btn r" style="margin-right:auto" onclick="deletePhoto(${i})">${t('delete')}</button>`:''}${p.url?`<a class="btn l" href="${esc(p.url)}" target="_blank" rel="noopener">⬇</a>`:''}<button class="btn" onclick="closeModal()">${t('close')}</button></div>`);
 }
 async function deletePhoto(i){
