@@ -117,7 +117,35 @@ th{background:#f7f9fc;font-size:12px;color:var(--muted)}
 .auth .logo b{color:#9be39b}
 .center{text-align:center}
 .link{background:none;border:0;color:var(--blue);cursor:pointer;padding:8px;text-decoration:underline}
-.langs{display:flex;gap:6px;justify-content:center;margin:14px 0}
+.langs{display:flex;gap:6px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+.hero{background:linear-gradient(135deg,var(--blue) 0%,#2a64c4 60%,var(--green) 140%);color:#fff;border-radius:18px;padding:18px 18px 16px;margin-bottom:14px;box-shadow:0 6px 18px rgba(31,78,156,.25)}
+.hero .hl{display:flex;align-items:center;gap:12px}
+.hero .hlogo{width:54px;height:54px;border-radius:14px;background:#fff url(icons/icon-192.png) center/cover no-repeat;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.hero h1{margin:0;font-size:22px;color:#fff}
+.hero .sub{opacity:.88;font-size:13.5px}
+.hero .hstats{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.hero .hs{background:rgba(255,255,255,.16);border-radius:12px;padding:8px 12px;flex:1;min-width:92px;cursor:pointer}
+.hero .hs b{display:block;font-size:20px}
+.hero .hs span{font-size:12px;opacity:.9}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+@media(min-width:620px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.tile{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 12px 12px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:118px;box-shadow:0 2px 6px rgba(20,40,80,.05);transition:transform .08s}
+.tile:active{transform:scale(.97)}
+.tile .ti{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.tile .tt{font-weight:800;font-size:15.5px;color:var(--ink)}
+.tile .td{font-size:12px;color:var(--muted);line-height:1.3}
+.tile .tb{position:absolute;top:10px;right:10px;background:var(--red);color:#fff;border-radius:20px;font-size:12px;font-weight:800;padding:2px 8px}
+.tile .tb.g{background:var(--green)}
+.c-blue .ti{background:#e3edff}.c-green .ti{background:#e2f4e2}.c-ice .ti{background:#e7f1ff}.c-amber .ti{background:#fff1d9}.c-violet .ti{background:#f0e8fb}.c-rose .ti{background:#fde7ea}.c-teal .ti{background:#ddf4f1}.c-gray .ti{background:#eef1f5}
+.langcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.langcard .lc{display:flex;gap:8px;margin-top:10px}
+.langcard button{flex:1;border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700}
+.langcard button .fl{font-size:26px;line-height:1}
+.langcard button.on{border-color:var(--blue);background:#eaf1ff;color:var(--blue)}
+.runcard{background:var(--green);color:#fff;border-radius:16px;padding:14px;margin-bottom:14px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.runcard .rc{flex:1;min-width:0}
+.runcard b{font-size:20px;font-variant-numeric:tabular-nums}
+.runcard button{background:#fff;color:var(--red);border:0;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer}
 .empty{color:var(--muted);text-align:center;padding:22px 0}
 /* Plan / Kalender */
 .calnav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
@@ -189,6 +217,26 @@ const L = {
  disabledText:['Dieses Konto ist gesperrt.','This account is disabled.','Ovaj nalog je blokiran.','Bu hesap engellendi.','Ovaj račun je blokiran.'],
  refresh:['Aktualisieren','Refresh','Osveži','Yenile','Osvježi'],
  nav_dash:['Übersicht','Overview','Pregled','Özet','Pregled'],
+ nav_home:['Start','Home','Početna','Ana sayfa','Početna'],
+ hiMorning:['Guten Morgen','Good morning','Dobro jutro','Günaydın','Dobro jutro'],
+ hiDay:['Guten Tag','Hello','Dobar dan','İyi günler','Dobar dan'],
+ hiEvening:['Guten Abend','Good evening','Dobro veče','İyi akşamlar','Dobra večer'],
+ homeLangTitle:['🌐 In welcher Sprache möchtest du die App nutzen?','🌐 Which language do you want to use?','🌐 Na kom jeziku želiš da koristiš aplikaciju?','🌐 Uygulama dili','🌐 Na kojem jeziku želiš koristiti aplikaciju?'],
+ homeLangOwner:['🌐 Sprache der App: Serbisch','🌐 App language: Serbian','🌐 Jezik aplikacije: srpski','🌐 Uygulama dili: Sırpça','🌐 Jezik aplikacije: srpski'],
+ homeRunning:['Du arbeitest gerade:','You are working at:','Trenutno radiš:','Şu an çalışıyorsun:','Trenutno radiš:'],
+ hsOpenTasks:['offene Aufgaben','open tasks','otvorenih zadataka','açık görev','otvorenih zadataka'],
+ hsActive:['gerade im Einsatz','working now','trenutno radi','şu an çalışıyor','trenutno radi'],
+ hsHours:['Std. diesen Monat','h this month','sati ovog meseca','saat bu ay','sati ovog mjeseca'],
+ hsWd:['Winterdienst-Objekte','winter objects','zimska služba','kış hizmeti','zimska služba'],
+ d_dash:['Heute: Aufgaben, Wetter, wer arbeitet','Today: tasks, weather, who works','Danas: zadaci, vreme, ko radi','Bugün: görevler, hava','Danas: zadaci, vrijeme, tko radi'],
+ d_plan:['Kalender – Woche und Monat','Calendar – week and month','Kalendar – nedelja i mesec','Takvim','Kalendar – tjedan i mjesec'],
+ d_objects:['Alle Adressen und Leistungen','All addresses and services','Sve adrese i šta se radi','Tüm adresler','Sve adrese i što se radi'],
+ d_wd:['Routen, Räumen, Streuen','Routes, clearing, gritting','Rute, čišćenje snega, posipanje','Rotalar, kar','Rute, čišćenje snijega, posipanje'],
+ d_tasks:['Was heute zu tun ist','What needs doing','Šta treba uraditi','Yapılacaklar','Što treba napraviti'],
+ d_photos:['Fotos der Arbeiten','Work photos','Slike urađenih poslova','İş fotoğrafları','Slike napravljenih poslova'],
+ d_hours:['Stunden, Pauschalen, Einkauf','Hours, flat rates, purchases','Sati, paušal, kupovina','Saatler, alımlar','Sati, paušal, kupnja'],
+ d_mat:['Material anfragen','Request material','Javi šta fali od materijala','Malzeme iste','Javi što fali od materijala'],
+ d_team:['Mitarbeiter und Zugänge','Workers and access','Radnici i pristupi','Çalışanlar','Radnici i pristupi'],
  nav_objects:['Objekte','Properties','Objekti','Binalar','Objekti'],
  nav_tasks:['Aufgaben','Tasks','Zadaci','Görevler','Zadaci'],
  nav_hours:['Stunden','Hours','Sati','Saatler','Sati'],
@@ -578,7 +626,7 @@ function newTaskAlert(rows){
   try{ const mx=rows.map(r=>r.created_at).filter(Boolean).sort().pop(); if(mx&&S.me) localStorage.setItem('mp_tseen_'+S.me.id,mx); }catch(e){}
   playChime();
   toast(rows.length===1?`${t('newTaskT')}: ${rows[0].title||''}`:`${t('newTaskT')} – ${rows.length} ${t('newTasksN')}`,7000);
-  if(['tasks','plan','dash','obj'].includes(S.view)&&!$('#mbg')) route();
+  if(['tasks','plan','dash','obj','home'].includes(S.view)&&!$('#mbg')) route();
 }
 async function checkNewTasks(){
   if(!S.me||!['worker','owner'].includes(S.me.role)) return;
@@ -638,8 +686,9 @@ function saveSetup(){
 }
 
 /* ================= Anmeldung ================= */
+const LFLAGS={sr:'🇷🇸',de:'🇩🇪',hr:'🇭🇷',en:'🇬🇧',tr:'🇹🇷'};
 function langPills(){
-  return `<div class="langs">${SHOW_LANGS.map(l=>`<button class="chip ${l===LANG?'on':''}" onclick="setLang('${l}')">${LNAMES[l]}</button>`).join('')}</div>`;
+  return `<div class="langs">${SHOW_LANGS.map(l=>`<button class="chip ${l===LANG?'on':''}" style="padding:8px 14px;font-weight:700" onclick="setLang('${l}')">${LFLAGS[l]} ${LNAMES[l]}</button>`).join('')}</div>`;
 }
 function setLang(l){ if(S.me&&S.me.role==='owner') l='sr'; LANG=l; localStorage.setItem('mp_lang',l); if(S.me){ sb.from('profiles').update({lang:l}).eq('id',S.me.id).then(()=>{}); S.me.lang=l; route(); } else renderAuth(); }
 
@@ -726,7 +775,7 @@ async function startApp(){
     S.people = chk(await sb.from('profiles').select('id,full_name,role,company,email,phone').order('full_name'));
     if(me.role==='worker') await loadActive();
     startTaskWatch();
-    S.view = me.role==='owner' ? 'dash' : 'objects'; S.param=null;
+    S.view = 'home'; S.param=null;
     try{ const qo=new URLSearchParams(location.search).get('obj'); if(qo){ S.view='obj'; S.param=qo; history.replaceState(null,'',location.pathname); } }catch(e){}
     route();
   }catch(e){
@@ -745,14 +794,14 @@ async function logout(){ clearInterval(S.tick); await sb.auth.signOut(); }
 /* ================= Gerüst ================= */
 function navItems(){
   const r=S.me.role;
-  if(r==='owner') return [['dash','🏠','nav_dash'],['plan','📅','nav_plan'],['objects','🏢','nav_objects'],['wd','❄️','nav_wd'],['tasks','✅','nav_tasks'],['photos','📷','nav_photos'],['hours','⏱','nav_hours'],['mat','📦','nav_mat'],['team','👥','nav_team']];
-  if(r==='worker') return [['plan','📅','nav_plan'],['objects','🏢','nav_objects'],['wd','❄️','nav_wd'],['tasks','✅','nav_tasks'],['photos','📷','nav_photos'],['hours','⏱','nav_hours'],['mat','📦','nav_mat']];
-  return [['objects','🏢','nav_objects'],['plan','📅','nav_plan'],['tasks','✅','nav_tasks'],['photos','📷','nav_photos']];
+  if(r==='owner') return [['home','🏠','nav_home'],['plan','📅','nav_plan'],['objects','🏢','nav_objects'],['wd','❄️','nav_wd'],['tasks','✅','nav_tasks'],['photos','📷','nav_photos'],['hours','⏱','nav_hours'],['mat','📦','nav_mat'],['team','👥','nav_team']];
+  if(r==='worker') return [['home','🏠','nav_home'],['plan','📅','nav_plan'],['objects','🏢','nav_objects'],['wd','❄️','nav_wd'],['tasks','✅','nav_tasks'],['photos','📷','nav_photos'],['hours','⏱','nav_hours'],['mat','📦','nav_mat']];
+  return [['home','🏠','nav_home'],['objects','🏢','nav_objects'],['plan','📅','nav_plan'],['tasks','✅','nav_tasks'],['photos','📷','nav_photos']];
 }
 function go(view,param){ if(view==='obj'&&(S.view==='wd'||S.view==='objects'||S.view==='photos')) S.backTo=S.view; else if(view!=='obj') S.backTo=null; S.view=view; S.param=param||null; route(); window.scrollTo(0,0); }
 function shell(){
   const first=(S.me.full_name||'').split(' ')[0]||'Profil';
-  const navView = S.view==='obj' ? (S.backTo||'objects') : S.view;
+  const navView = S.view==='obj' ? (S.backTo||'objects') : (S.view==='dash'?'home':S.view);
   $('#app').innerHTML = `<header><div class="brand"><div class="logo"></div><div style="min-width:0"><div class="bt">Cvijetic HMS</div><div class="bs">Cvijetic Hausmeisterservice</div></div></div>
    <button class="hbtn" onclick="openProfile()">👤 ${esc(first)}</button></header>
    <div id="tbar"></div><main id="main"><div class="spin">…</div></main>
@@ -762,7 +811,7 @@ function shell(){
 async function route(){
   if(!S.me) return;
   shell();
-  const V={dash:vDash,plan:vPlan,objects:vObjects,wd:vWd,obj:vObj,tasks:vTasks,photos:vPhotos,hours:vHours,mat:vMat,team:vTeam};
+  const V={home:vHome,dash:vDash,plan:vPlan,objects:vObjects,wd:vWd,obj:vObj,tasks:vTasks,photos:vPhotos,hours:vHours,mat:vMat,team:vTeam};
   const f=V[S.view]||vObjects;
   try{ await f(S.param); }catch(e){ $('#main').innerHTML=`<div class="card"><div class="err">${esc(errMsg(e))}</div><div class="mact"><button class="btn" onclick="route()">${t('refresh')}</button></div></div>`; }
 }
@@ -813,6 +862,43 @@ async function doStop(){
     chk(await sb.from('time_entries').update({ended_at:new Date().toISOString(), note:val('snote')||null}).eq('id',S.active.id));
     S.active=null; closeModal(); toast(t('saved')); route();
   }catch(e){ $('#sbtn').disabled=false; toast(errMsg(e)); }
+}
+
+/* ================= Startseite ================= */
+async function vHome(){
+  const r=S.me.role, owner=r==='owner', worker=r==='worker';
+  const first=(S.me.full_name||'').split(' ')[0]||'';
+  const h=new Date().getHours(), hi=t(h<11?'hiMorning':h<18?'hiDay':'hiEvening');
+  const dstr=new Date().toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'});
+  const [ym0,ym1]=monthRange(ymNow());
+  const q=[];
+  q.push(sb.from('tasks').select('id',{count:'exact',head:true}).neq('status','done').lte('due_date',todayISO()));
+  if(owner){ q.push(sb.from('time_entries').select('id',{count:'exact',head:true}).is('ended_at',null)); q.push(sb.from('material_requests').select('id',{count:'exact',head:true}).eq('status','open')); q.push(sb.from('profiles').select('id',{count:'exact',head:true}).eq('role','pending')); }
+  else if(worker){ q.push(sb.from('time_entries').select('started_at,ended_at').eq('worker_id',S.me.id).gte('started_at',ym0).lt('started_at',ym1)); }
+  q.push(sb.from('objects').select('id',{count:'exact',head:true}).eq('winterdienst',true).eq('active',true));
+  const res=await Promise.all(q.map(p=>p.then(x=>x,()=>({}))));
+  const openT=res[0].count||0, wdc=res[res.length-1].count||0;
+  let stats='';
+  if(owner){ const act=res[1].count||0, mat=res[2].count||0, pend=res[3].count||0; S.homeBadges={tasks:openT,mat,team:pend};
+    stats=`<div class="hs" onclick="go('tasks')"><b>${openT}</b><span>${t('hsOpenTasks')}</span></div><div class="hs" onclick="go('dash')"><b>${act}</b><span>${t('hsActive')}</span></div><div class="hs" onclick="go('wd')"><b>❄ ${wdc}</b><span>${t('hsWd')}</span></div>`; }
+  else if(worker){ const ms=((res[1]||{}).data||[]).reduce((s,e)=>s+((e.ended_at?new Date(e.ended_at):new Date())-new Date(e.started_at)),0); S.homeBadges={tasks:openT};
+    stats=`<div class="hs" onclick="go('tasks')"><b>${openT}</b><span>${t('hsOpenTasks')}</span></div><div class="hs" onclick="go('hours')"><b>${fmtDur(ms)}</b><span>${t('hsHours')}</span></div><div class="hs" onclick="go('wd')"><b>❄ ${wdc}</b><span>${t('hsWd')}</span></div>`; }
+  else { S.homeBadges={tasks:openT}; stats=`<div class="hs" onclick="go('tasks')"><b>${openT}</b><span>${t('hsOpenTasks')}</span></div>`; }
+  const C={dash:['📊','c-blue'],plan:['📅','c-teal'],objects:['🏢','c-blue'],wd:['❄️','c-ice'],tasks:['✅','c-green'],photos:['📷','c-rose'],hours:['⏱','c-amber'],mat:['📦','c-violet'],team:['👥','c-gray']};
+  const tiles=(owner?['dash']:[]).concat(navItems().map(n=>n[0]).filter(v=>v!=='home'));
+  const B=S.homeBadges||{};
+  const tileHtml=v=>{ const c=C[v]||['•','c-gray']; const b=B[v]; return `<button class="tile ${c[1]}" onclick="go('${v}')">${b?`<span class="tb">${b}</span>`:''}<span class="ti">${c[0]}</span><span class="tt">${t('nav_'+v)}</span><span class="td">${t('d_'+v)}</span></button>`; };
+  const a=S.active;
+  const run=worker&&a?`<div class="runcard" onclick="go('obj','${a.object_id}')"><div class="rc"><div class="small">${t('homeRunning')}</div><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.kategorie==='reinigung'?'🔵':'🟢'} ${esc(a.objects?.name||'')}</div><b>${fmtClock(Date.now()-new Date(a.started_at))}</b></div><button onclick="event.stopPropagation();stopWork()">${t('stop')}</button></div>`:'';
+  const lang=owner?`<div class="small muted center" style="margin:4px 0 14px">${t('homeLangOwner')}</div>`:
+   `<div class="langcard"><b>${t('homeLangTitle')}</b><div class="lc">${SHOW_LANGS.map(l=>`<button class="${l===LANG?'on':''}" onclick="setLang('${l}')"><span class="fl">${LFLAGS[l]}</span>${LNAMES[l]}</button>`).join('')}</div></div>`;
+  const banner=(owner||worker)?await pushBanner().catch(()=>''):'';
+  main(`${banner}<div class="hero"><div class="hl"><div class="hlogo"></div><div style="min-width:0"><h1>${hi}${first?', '+esc(first):''}! 👋</h1><div class="sub">${esc(dstr.charAt(0).toUpperCase()+dstr.slice(1))} · Cvijetic Hausmeisterservice</div></div></div>
+   <div class="hstats">${stats}</div></div>
+   ${run}
+   ${lang}
+   <div class="tiles">${tiles.map(tileHtml).join('')}</div>
+   <div class="card small center muted">📞 <a href="tel:+491727061767">0172 7061767</a> · 💬 <a href="https://wa.me/491727061767" target="_blank" rel="noopener">WhatsApp</a></div>`);
 }
 
 /* ================= Übersicht (Inhaber) ================= */
