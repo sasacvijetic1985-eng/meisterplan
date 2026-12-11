@@ -153,6 +153,7 @@ const SUPABASE_KEY = 'sb_publishable_3xRu4DJYndIY5WVUFu4hfQ_I-ZYsBUB';
 
 /* ================= Sprachen ================= */
 const LANGS = ['de','en','sr','tr','hr'];
+const SHOW_LANGS = ['sr','de','hr']; /* zur Auswahl: Serbisch, Deutsch, Kroatisch – Inhaber immer Serbisch */
 const LNAMES = {de:'Deutsch',en:'English',sr:'Srpski',tr:'Türkçe',hr:'Hrvatski'};
 const LOCALES = {de:'de-DE',en:'en-GB',sr:'sr-Latn-RS',tr:'tr-TR',hr:'hr-HR'};
 const L = {
@@ -471,8 +472,9 @@ const L = {
  snowNow:['schneit jetzt!','snowing now!','pada sneg!','kar yağıyor!','pada snijeg!'],
  newPw:['Neues Passwort festlegen','Set new password','Postavi novu lozinku','Yeni şifre belirle','Postavi novu lozinku'],
 };
-let LANG = localStorage.getItem('mp_lang') || (LANGS.includes((navigator.language||'de').slice(0,2)) ? navigator.language.slice(0,2) : 'de');
+let LANG = localStorage.getItem('mp_lang') || (navigator.language||'sr').slice(0,2);
 if(LANG==='bs') LANG='sr';
+if(!SHOW_LANGS.includes(LANG)) LANG='sr';
 const t = k => { const r=L[k]; if(!r) return k; return r[LANGS.indexOf(LANG)] || r[0]; };
 
 const SERVICES=['Treppenhausreinigung','Gartenpflege','Winterdienst','Mülltonnen','Büroreinigung','Unterhaltsreinigung','Glasreinigung','Parkplatzreinigung','Tiefgarage','Gießen','Auf-/Abschließen','Hausmeisterservice'];
@@ -613,9 +615,9 @@ function saveSetup(){
 
 /* ================= Anmeldung ================= */
 function langPills(){
-  return `<div class="langs">${LANGS.map(l=>`<button class="chip ${l===LANG?'on':''}" onclick="setLang('${l}')">${LNAMES[l]}</button>`).join('')}</div>`;
+  return `<div class="langs">${SHOW_LANGS.map(l=>`<button class="chip ${l===LANG?'on':''}" onclick="setLang('${l}')">${LNAMES[l]}</button>`).join('')}</div>`;
 }
-function setLang(l){ LANG=l; localStorage.setItem('mp_lang',l); if(S.me){ sb.from('profiles').update({lang:l}).eq('id',S.me.id).then(()=>{}); S.me.lang=l; route(); } else renderAuth(); }
+function setLang(l){ if(S.me&&S.me.role==='owner') l='sr'; LANG=l; localStorage.setItem('mp_lang',l); if(S.me){ sb.from('profiles').update({lang:l}).eq('id',S.me.id).then(()=>{}); S.me.lang=l; route(); } else renderAuth(); }
 
 function renderAuth(msg){
   if(!S.authMode) S.authMode='phone';
@@ -692,7 +694,10 @@ async function startApp(){
     if(!me){ await new Promise(r=>setTimeout(r,1200)); me = chk(await sb.from('profiles').select('*').eq('id',S.uid).maybeSingle()); }
     if(!me) throw new Error('Profil fehlt / profile missing');
     S.me=me;
-    if(me.lang && LANGS.includes(me.lang)){ LANG=me.lang; localStorage.setItem('mp_lang',LANG); }
+    if(me.role==='owner'){ LANG='sr'; if(me.lang!=='sr') sb.from('profiles').update({lang:'sr'}).eq('id',me.id).then(()=>{}); me.lang='sr'; }
+    else if(me.lang && SHOW_LANGS.includes(me.lang)) LANG=me.lang;
+    else if(!SHOW_LANGS.includes(LANG)) LANG='sr';
+    localStorage.setItem('mp_lang',LANG);
     if(me.role==='pending'||me.role==='disabled') return renderPending();
     S.people = chk(await sb.from('profiles').select('id,full_name,role,company,email,phone').order('full_name'));
     if(me.role==='worker') await loadActive();
@@ -1785,7 +1790,7 @@ function newWorkerForm(){
   modal(`<h3>${t('newWorker').replace('+ ','')}</h3><div class="muted small">${t('newWorkerText')}</div>
    <label>${t('fullName')} *</label><input id="nwn" autocomplete="off">
    <label>${t('phone')} *</label><input id="nwp" type="tel" inputmode="tel" placeholder="0172 1234567">
-   <label>${t('language')}</label><select id="nwl">${LANGS.map(l=>`<option value="${l}" ${l==='sr'?'selected':''}>${LNAMES[l]}</option>`).join('')}</select>
+   <label>${t('language')}</label><select id="nwl">${SHOW_LANGS.map(l=>`<option value="${l}" ${l==='sr'?'selected':''}>${LNAMES[l]}</option>`).join('')}</select>
    <label>Rolle</label><select id="nwr"><option value="worker">${roleName('worker')}</option><option value="client">${roleName('client')}</option></select>
    <div id="nwerr" class="err"></div>
    <div class="mact"><button class="btn l" onclick="closeModal()">${t('cancel')}</button><button class="btn g" id="nwb" onclick="createWorker()">${t('save')}</button></div>`);
@@ -1811,7 +1816,7 @@ function newClientForm(){
    <label>${t('company').split('(')[0].trim()}</label><input id="ncc" placeholder="z. B. co.plan immo-concept GmbH">
    <label>${t('email')}</label><input id="nce" type="email" inputmode="email">
    <label>${t('phone')}</label><input id="ncp" type="tel" inputmode="tel" placeholder="0172 1234567">
-   <label>${t('language')}</label><select id="ncl">${LANGS.map(l=>`<option value="${l}" ${l==='de'?'selected':''}>${LNAMES[l]}</option>`).join('')}</select>
+   <label>${t('language')}</label><select id="ncl">${SHOW_LANGS.map(l=>`<option value="${l}" ${l==='de'?'selected':''}>${LNAMES[l]}</option>`).join('')}</select>
    <div id="ncerr" class="err"></div>
    <div class="mact"><button class="btn l" onclick="closeModal()">${t('cancel')}</button><button class="btn g" id="ncb" onclick="createClient()">${t('save')}</button></div>`);
 }
@@ -1925,7 +1930,7 @@ function openProfile(){
   modal(`<h3>${t('profile')}</h3><div class="muted small">${isPhoneAcc(m.email)?'📱 '+esc(m.phone||''):esc(m.email)} · ${roleName(m.role)}</div>
    <label>${t('fullName')}</label><input id="pn" value="${esc(m.full_name)}">
    <label>${t('phone')}</label><input id="pp" type="tel" value="${esc(m.phone||'')}">
-   <label>${t('language')}</label><select id="pl">${LANGS.map(l=>`<option value="${l}" ${l===LANG?'selected':''}>${LNAMES[l]}</option>`).join('')}</select>
+   ${m.role==='owner'?`<input type="hidden" id="pl" value="sr">`:`<label>${t('language')}</label><select id="pl">${SHOW_LANGS.map(l=>`<option value="${l}" ${l===LANG?'selected':''}>${LNAMES[l]}</option>`).join('')}</select>`}
    ${installBtn()}
    <div id="pbanner"></div>
    <div class="card small" style="background:#f3fbf3;border-color:#a5d6b4">${t('soundHint')}<div style="margin-top:8px"><button class="btn g sm" onclick="playChime()">${t('soundTest')}</button></div></div>
