@@ -95,7 +95,7 @@ th{background:#f7f9fc;font-size:12px;color:var(--muted)}
 .kpick button:disabled{opacity:.45}
 .ksum{width:100%;border-collapse:collapse;font-size:13px}
 .ksum td,.ksum th{padding:6px 7px;border-bottom:1px solid var(--line);white-space:nowrap}
-.ksum .ot{color:#b26a00;font-weight:800}
+.ksum .otc{color:#b26a00;font-weight:800}
 .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .modal{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
 @media(min-width:640px){.modal-bg{align-items:center}.modal{border-radius:16px}}
@@ -324,6 +324,7 @@ const L = {
  paidRein:['Bezahlt – Gebäudereinigung (Std.)','Paid – building cleaning (h)','Plaćeno – čišćenje zgrada (sati)','Ödendi – bina temizliği (saat)','Plaćeno – čišćenje zgrada (sati)'],
  paidSonst:['Bezahlt – sonstige Arbeiten (Std.)','Paid – other work (h)','Plaćeno – ostali radovi (sati)','Ödendi – diğer işler (saat)','Plaćeno – ostali radovi (sati)'],
  overtimeH:['Überstunden (Std.)','Overtime (h)','Prekovremeni sati','Fazla mesai (saat)','Prekovremeni sati'],
+ otBal:['Überstunden-Saldo gesamt','Total overtime balance','Ukupno prekovremenih (saldo)','Toplam fazla mesai','Ukupno prekovremenih (saldo)'],
  otCalc:['= Gearbeitet − Bezahlt','= worked − paid','= radio − plaćeno','= çalışılan − ödenen','= radio − plaćeno'],
  payMissing:['Abrechnungs-Tabelle fehlt noch in der Datenbank.','Payroll table missing in database.','Tabela za obračun još nije napravljena u bazi.','Bordro tablosu eksik.','Tablica za obračun još nije napravljena u bazi.'],
  manualEntry:['+ Zeit nachtragen','+ Add time','+ Dodaj vreme','+ Süre ekle','+ Dodaj vrijeme'],
@@ -1568,7 +1569,7 @@ async function vHours(){
   const list=chk(await q)||[]; S.hoursList=list;
   const dur=e=>(e.ended_at?new Date(e.ended_at):new Date())-new Date(e.started_at);
   const tot=list.reduce((s,e)=>s+dur(e),0);
-  let pay=null; if(owner){ const r=await sb.from('hour_payroll').select('*').eq('ym',S.hoursYM); pay=r.error?false:Object.fromEntries((r.data||[]).map(x=>[x.worker_id,x])); }
+  let pay=null; S.otBal={}; if(owner){ const r=await sb.from('hour_payroll').select('*').lte('ym',S.hoursYM); pay=r.error?false:Object.fromEntries((r.data||[]).filter(x=>x.ym===S.hoursYM).map(x=>[x.worker_id,x])); (r.data||[]).forEach(x=>{ S.otBal[x.worker_id]=(S.otBal[x.worker_id]||0)+(Number(x.overtime)||0); }); }
   S.hoursPay=pay||{};
   main(`<div class="row" style="margin-bottom:10px"><h1 class="grow" style="margin:0">${t('nav_hours')}</h1><button class="btn g sm" onclick="hourForm()">${t('manualEntry')}</button></div>
   <div class="row" style="margin-bottom:12px">
@@ -1593,10 +1594,10 @@ function hoursPerWorker(list,dur,pay){
   if(S.hoursWorker) row(S.hoursWorker);
   const ids=Object.keys(P).sort((a,b)=>pname(a).localeCompare(pname(b))); if(!ids.length) return ''; const anyNone=ids.some(w=>P[w].none);
   return `<div class="card"><b>💶 ${t('katPerWorker')}</b>${pay===false?`<div class="err small">${t('payMissing')}</div>`:''}<div class="tw"><table class="ksum" style="margin-top:6px">
-  <tr><th rowspan="2">${t('worker')}</th><th colspan="${anyNone?3:2}" style="text-align:center">${t('worked')}</th><th colspan="2" style="text-align:center">${t('paid')}</th><th rowspan="2">${t('overtime')}</th><th rowspan="2"></th></tr>
+  <tr><th rowspan="2">${t('worker')}</th><th colspan="${anyNone?3:2}" style="text-align:center">${t('worked')}</th><th colspan="2" style="text-align:center">${t('paid')}</th><th rowspan="2">${t('overtime')}<br><span class="small">${S.hoursYM}</span></th><th rowspan="2">${t('otBal')}</th><th rowspan="2"></th></tr>
   <tr><th style="color:var(--blue)">🔵</th><th style="color:var(--green2)">🟢</th>${anyNone?'<th>⚪</th>':''}<th style="color:var(--blue)">🔵</th><th style="color:var(--green2)">🟢</th></tr>
   ${ids.map(w=>{ const r=P[w], y=(pay||{})[w]||{}; return `<tr><td><b>${esc(pname(w))}</b></td><td style="color:var(--blue);font-weight:700">${fmtDur(r.reinigung)}</td><td style="color:var(--green2);font-weight:700">${fmtDur(r.sonstige)}</td>${anyNone?`<td>${fmtDur(r.none)}</td>`:''}
-   <td>${y.paid_rein!=null?hNum(y.paid_rein):'–'}</td><td>${y.paid_sonst!=null?hNum(y.paid_sonst):'–'}</td><td class="ot">${y.overtime!=null?hNum(y.overtime):'–'}</td>
+   <td>${y.paid_rein!=null?hNum(y.paid_rein):'–'}</td><td>${y.paid_sonst!=null?hNum(y.paid_sonst):'–'}</td><td class="otc">${y.overtime!=null?hNum(y.overtime):'–'}</td><td class="otc" style="background:#fff3df">${hNum((S.otBal||{})[w]||0)}</td>
    <td>${pay!==false?`<button class="btn l sm" onclick="payForm('${w}')">✏️</button>`:''}</td></tr>`; }).join('')}</table></div></div>`;
 }
 function payForm(w){
@@ -1663,8 +1664,8 @@ function exportCsv(){
   });
   rows.push([]); rows.push(['Summe','Mitarbeiter','Kategorie','','','','Stunden gearbeitet','']);
   Object.entries(sum).sort().forEach(([k,h])=>{ const [w,c]=k.split('|'); rows.push(['',w,c,'','','',h.toFixed(2).replace('.',','),'']); });
-  if(S.me.role==='owner'){ const P=S.hoursPay||{}; const ws=Object.keys(P); if(ws.length){ rows.push([]); rows.push(['Abrechnung','Mitarbeiter','Bezahlt Reinigung','Bezahlt Sonstiges','Überstunden','','','Notiz']);
-    ws.forEach(w=>{ const y=P[w]; if(S.hoursWorker&&S.hoursWorker!==w) return; rows.push(['',pname(w),y.paid_rein!=null?hNum(y.paid_rein):'',y.paid_sonst!=null?hNum(y.paid_sonst):'',y.overtime!=null?hNum(y.overtime):'','','',y.note||'']); }); } }
+  if(S.me.role==='owner'){ const P=S.hoursPay||{}; const ws=Object.keys(P); if(ws.length){ rows.push([]); rows.push(['Abrechnung','Mitarbeiter','Bezahlt Reinigung','Bezahlt Sonstiges','Überstunden Monat','Überstunden-Saldo gesamt','','Notiz']);
+    ws.forEach(w=>{ const y=P[w]; if(S.hoursWorker&&S.hoursWorker!==w) return; rows.push(['',pname(w),y.paid_rein!=null?hNum(y.paid_rein):'',y.paid_sonst!=null?hNum(y.paid_sonst):'',y.overtime!=null?hNum(y.overtime):'',hNum((S.otBal||{})[w]||0),'',y.note||'']); }); } }
   const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   a.download=`Stunden_${S.hoursYM}${S.hoursWorker?'_'+pname(S.hoursWorker).replace(/\s+/g,'_'):''}.csv`; document.body.appendChild(a); a.click(); a.remove();
