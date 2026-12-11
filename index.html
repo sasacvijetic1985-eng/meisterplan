@@ -89,6 +89,13 @@ th{background:#f7f9fc;font-size:12px;color:var(--muted)}
 .hk.sonst h2{color:var(--green2)}
 .hk table{font-size:13px}
 .kpick{display:flex;gap:8px;margin-top:4px}
+.hk.paus{background:#fff4e0;border:2px solid #d98a00}
+.hk.paus h2{color:#9a5a00}
+.hk.matk{background:#f3ecfb;border:2px solid #7b4bb7}
+.hk.matk h2{color:#5b2f96}
+.hbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.btn.o{background:#d98a00}
+.btn.v{background:#7b4bb7}
 .kpick button{flex:1;border-radius:12px;padding:12px 8px;font-weight:700;cursor:pointer;border:2px solid #ccc;background:#fff;color:#444}
 .kpick button.on.rein{background:var(--blue);border-color:var(--blue);color:#fff}
 .kpick button.on.sonst{background:var(--green);border-color:var(--green);color:#fff}
@@ -311,6 +318,23 @@ const L = {
  month:['Monat','Month','Mesec','Ay','Mjesec'],
  exportCsv:['⬇ CSV','⬇ CSV','⬇ CSV','⬇ CSV','⬇ CSV'],
  noEntries:['Keine Einträge.','No entries.','Nema unosa.','Kayıt yok.','Nema unosa.'],
+ pausTitle:['🟠 Pauschal-Arbeiten','🟠 Flat-rate jobs','🟠 Paušalni poslovi','🟠 Götürü işler','🟠 Paušalni poslovi'],
+ pausAdd:['+ Pauschale','+ Flat rate','+ Paušal','+ Götürü','+ Paušal'],
+ pausWhat:['Was wurde gemacht? *','What was done? *','Šta je urađeno? *','Ne yapıldı? *','Što je napravljeno? *'],
+ pausBins:['Mülltonnen raus- und reinstellen','Bins out and back in','Iznošenje i vraćanje kanti','Çöp kutuları dışarı/içeri','Iznošenje i vraćanje kanti'],
+ pausOther:['Andere Pauschal-Arbeit','Other flat-rate job','Drugi paušalni posao','Diğer götürü iş','Drugi paušalni posao'],
+ qty:['Anzahl','Quantity','Broj puta','Adet','Broj puta'],
+ amountEur:['Betrag € (falls bekannt)','Amount € (if known)','Iznos € (ako znaš)','Tutar € (biliniyorsa)','Iznos € (ako znaš)'],
+ matTitle:['🧾 Materialeinkauf','🧾 Material purchases','🧾 Kupljen materijal','🧾 Malzeme alımı','🧾 Kupljeni materijal'],
+ matAdd:['+ Einkauf','+ Purchase','+ Kupovina','+ Alım','+ Kupnja'],
+ matWhat:['Was wurde gekauft? *','What was bought? *','Šta je kupljeno? *','Ne alındı? *','Što je kupljeno? *'],
+ matWhere:['Wo gekauft (Geschäft)','Where (shop)','Gde (prodavnica)','Nerede (mağaza)','Gdje (trgovina)'],
+ matAmount:['Betrag € *','Amount € *','Iznos € *','Tutar € *','Iznos € *'],
+ receipt:['📷 Foto vom Kassenbon','📷 Receipt photo','📷 Slika računa','📷 Fiş fotoğrafı','📷 Slika računa'],
+ receiptShow:['Beleg','Receipt','Račun','Fiş','Račun'],
+ objOpt:['— ohne Objekt —','— no property —','— bez objekta —','— bina yok —','— bez objekta —'],
+ pausCol:['Pauschal €','Flat €','Paušal €','Götürü €','Paušal €'],
+ matCol:['Material €','Material €','Materijal €','Malzeme €','Materijal €'],
  katRein:['🔵 Gebäudereinigung','🔵 Building cleaning','🔵 Čišćenje zgrada','🔵 Bina temizliği','🔵 Čišćenje zgrada'],
  katSonst:['🟢 Sonstige Arbeiten','🟢 Other work','🟢 Ostali radovi','🟢 Diğer işler','🟢 Ostali radovi'],
  katNone:['⚪ Ohne Zuordnung','⚪ Not assigned','⚪ Bez kategorije','⚪ Atanmamış','⚪ Bez kategorije'],
@@ -1576,7 +1600,11 @@ async function vHours(){
   const tot=list.reduce((s,e)=>s+dur(e),0);
   let pay=null; S.otBal={}; if(owner){ const r=await sb.from('hour_payroll').select('*').lte('ym',S.hoursYM); pay=r.error?false:Object.fromEntries((r.data||[]).filter(x=>x.ym===S.hoursYM).map(x=>[x.worker_id,x])); (r.data||[]).forEach(x=>{ S.otBal[x.worker_id]=(S.otBal[x.worker_id]||0)+(Number(x.overtime)||0); }); }
   S.hoursPay=pay||{};
-  main(`<div class="row" style="margin-bottom:10px"><h1 class="grow" style="margin:0">${t('nav_hours')}</h1><button class="btn g sm" onclick="hourForm()">${t('manualEntry')}</button></div>
+  let xq=sb.from('worker_extras').select('*, objects(name)').gte('day',S.hoursYM+'-01').lt('day',(()=>{ const [y,m]=S.hoursYM.split('-').map(Number); return m===12?(y+1)+'-01-01':y+'-'+pad(m+1)+'-01'; })()).order('day',{ascending:false});
+  if(owner&&S.hoursWorker) xq=xq.eq('worker_id',S.hoursWorker); if(!owner) xq=xq.eq('worker_id',S.me.id);
+  const xr=await xq; const ex=xr.error?[]:(xr.data||[]); S.extras=ex;
+  if(ex.some(x=>x.receipt_path)) S.rcptUrls=await signPaths(ex.filter(x=>x.receipt_path).map(x=>x.receipt_path),3600); else S.rcptUrls={};
+  main(`<div class="row" style="margin-bottom:10px"><h1 class="grow" style="margin:0">${t('nav_hours')}</h1><div class="hbtns"><button class="btn g sm" onclick="hourForm()">${t('manualEntry')}</button><button class="btn o sm" onclick="extraForm('pauschale')">${t('pausAdd')}</button><button class="btn v sm" onclick="extraForm('material')">${t('matAdd')}</button></div></div>
   <div class="row" style="margin-bottom:12px">
    <div class="grow"><label style="margin-top:0">${t('month')}</label><input type="month" value="${S.hoursYM}" onchange="S.hoursYM=this.value||ymNow();route()"></div>
    ${owner?`<div class="grow"><label style="margin-top:0">${t('worker')}</label><select onchange="S.hoursWorker=this.value;route()"><option value="">${t('all')}</option>${workers().map(w=>`<option value="${w.id}" ${w.id===S.hoursWorker?'selected':''}>${esc(w.full_name||w.email)}</option>`).join('')}</select></div>`:''}
@@ -1589,20 +1617,70 @@ async function vHours(){
    ${k===null?`<div class="small muted" style="margin-bottom:6px">${t('katNoneHint')}</div>`:''}
    ${L.length?`<div class="tw"><table><tr><th>${t('date')}</th>${owner?`<th>${t('worker')}</th>`:''}<th>${t('object')}</th><th>${t('from')}–${t('to')}</th><th>${t('duration')}</th><th>${t('note')}</th><th></th></tr>
    ${L.map(e=>`<tr><td>${fmtD(e.started_at)}</td>${owner?`<td>${esc(pname(e.worker_id))}</td>`:''}<td>${esc(e.objects?.name||'–')}</td><td>${fmtT(e.started_at)}–${e.ended_at?fmtT(e.ended_at):`<span class="badge b-done">${t('runningNow')}</span>`}</td><td><b>${fmtDur(dur(e))}</b></td><td class="small">${esc(e.note||'')}</td><td>${e.ended_at?`<button class="btn l sm" onclick="hourForm('${e.id}')">✏️</button>`:''}</td></tr>`).join('')}
-   </table></div>`:`<div class="small muted">${t('noEntries')}</div>`}</div>`; }).join(''):`<div class="empty">${t('noEntries')}</div>`}`);
+   </table></div>`:`<div class="small muted">${t('noEntries')}</div>`}</div>`; }).join(''):`<div class="empty">${t('noEntries')}</div>`}
+  ${extrasSection('pauschale',owner)}${extrasSection('material',owner)}`);
 }
+function extrasSection(kind,owner){
+  const L=(S.extras||[]).filter(x=>x.kind===kind); if(!L.length) return '';
+  const sum=L.reduce((s,x)=>s+(Number(x.amount)||0),0), pa=kind==='pauschale';
+  return `<div class="hk ${pa?'paus':'matk'}"><h2 class="row"><span class="grow">${t(pa?'pausTitle':'matTitle')}</span><span>${eur(sum)}</span></h2><div class="tw"><table>
+  <tr><th>${t('date')}</th>${owner?`<th>${t('worker')}</th>`:''}<th>${t('object')}</th><th>${t(pa?'pausWhat':'matWhat').replace(' *','')}</th>${pa?`<th>${t('qty')}</th>`:''}<th>€</th><th>${t('note')}</th><th></th></tr>
+  ${L.map(x=>`<tr><td>${fmtD(x.day)}</td>${owner?`<td>${esc(pname(x.worker_id))}</td>`:''}<td>${esc(x.objects?.name||'–')}</td><td>${esc(x.title)}${x.shop?`<div class="small muted">${esc(x.shop)}</div>`:''}</td>${pa?`<td>${x.qty!=null?esc(String(x.qty)):''}</td>`:''}<td><b>${x.amount!=null?eur(x.amount):'–'}</b></td><td class="small">${esc(x.note||'')}${x.receipt_path&&S.rcptUrls[x.receipt_path]?` <a href="${S.rcptUrls[x.receipt_path]}" target="_blank" rel="noopener">🧾 ${t('receiptShow')}</a>`:''}</td><td><button class="btn l sm" onclick="extraForm('${kind}','${x.id}')">✏️</button></td></tr>`).join('')}
+  </table></div></div>`;
+}
+async function extraForm(kind,id){
+  const owner=S.me.role==='owner', pa=kind==='pauschale';
+  const x=id?(S.extras||[]).find(e=>e.id===id):null;
+  const objs=chk(await sb.from('objects').select('id,name').eq('active',true).order('name'));
+  const today=todayISO(); const nv=v=>v==null?'':String(v);
+  const presets=[t('pausBins')];
+  modal(`<h3>${t(pa?'pausTitle':'matTitle')}</h3>
+   ${owner?`<label>${t('worker')} *</label><select id="xw">${workers().map(w=>`<option value="${w.id}" ${(x?x.worker_id:(S.hoursWorker||S.me.id))===w.id?'selected':''}>${esc(w.full_name||w.email)}</option>`).join('')}</select>`:''}
+   <label>${t('date')} *</label><input id="xd" type="date" value="${x?x.day:today}">
+   <label>${t('object')}${pa?' *':''}</label><select id="xo"><option value="">${pa?t('chooseObject'):t('objOpt')}</option>${objs.map(o=>`<option value="${o.id}" ${x&&x.object_id===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select>
+   <label>${t(pa?'pausWhat':'matWhat')}</label>
+   ${pa?`<div class="row" style="gap:6px;margin-bottom:6px">${presets.map(p=>`<button type="button" class="chip" onclick="$('#xt').value=this.textContent">${esc(p)}</button>`).join('')}</div>`:''}
+   <input id="xt" value="${esc(x?x.title:(pa?presets[0]:''))}" placeholder="${pa?esc(t('pausOther')):'Streusalz, Müllsäcke, Schrauben …'}">
+   ${pa?`<label>${t('qty')}</label><input id="xq" type="number" min="0" step="1" inputmode="numeric" value="${x?nv(x.qty):'1'}">`:`<label>${t('matWhere')}</label><input id="xs" value="${esc(x?x.shop||'':'')}" placeholder="OBI, Bauhaus, Hornbach …">`}
+   <label>${t(pa?'amountEur':'matAmount')}</label><input id="xa" type="number" min="0" step="0.01" inputmode="decimal" value="${x?nv(x.amount):''}">
+   ${pa?'':`<label>${t('receipt')}</label><input id="xr" type="file" accept="image/*" capture="environment">${x&&x.receipt_path?`<div class="small muted">✓ ${t('receiptShow')}</div>`:''}`}
+   <label>${t('note')}</label><textarea id="xn">${esc(x?x.note||'':'')}</textarea>
+   <div class="mact">${x?`<button class="btn r" style="margin-right:auto" onclick="deleteExtra('${x.id}')">${t('delete')}</button>`:''}<button class="btn l" onclick="closeModal()">${t('cancel')}</button><button class="btn" id="xsave" onclick="saveExtra('${kind}',${x?`'${x.id}'`:'null'})">${t('save')}</button></div>`);
+}
+async function saveExtra(kind,id){
+  const pa=kind==='pauschale';
+  const num=v=>{ if(v==null||v==='') return null; const n=Number(String(v).replace(',','.')); return isNaN(n)?null:n; };
+  const rec={kind,day:val('xd'),object_id:val('xo')||null,title:(val('xt')||'').trim(),amount:num(val('xa')),note:val('xn')||null,
+    worker_id:S.me.role==='owner'?val('xw'):S.me.id};
+  if(pa) rec.qty=num(val('xq')); else rec.shop=val('xs')||null;
+  if(!rec.day||!rec.title||(pa&&!rec.object_id)||(!pa&&rec.amount==null)) return toast(t('required'));
+  $('#xsave').disabled=true;
+  try{
+    const f=!pa&&$('#xr')&&$('#xr').files&&$('#xr').files[0];
+    if(f){ toast(t('uploading'),60000); const blob=await stampImage(f,new Date(),'Beleg / Račun'); const path=`belege/${rec.worker_id}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+      const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false}); if(up.error) throw up.error; rec.receipt_path=path; }
+    if(id) chk(await sb.from('worker_extras').update(rec).eq('id',id)); else chk(await sb.from('worker_extras').insert(rec));
+    closeModal(); toast(t('saved')); route();
+  }catch(e){ $('#xsave').disabled=false; toast(errMsg(e),5000); }
+}
+async function deleteExtra(id){
+  if(!confirm(t('confirmDelete'))) return;
+  try{ chk(await sb.from('worker_extras').delete().eq('id',id)); closeModal(); route(); }catch(e){ toast(errMsg(e)); }
+}
+function exSum(w,k){ const L=(S.extras||[]).filter(x=>x.worker_id===w&&x.kind===k); if(!L.length) return '–'; return eur(L.reduce((s,x)=>s+(Number(x.amount)||0),0)); }
 function hoursPerWorker(list,dur,pay){
   const P={}; const row=w=>P[w]||(P[w]={reinigung:0,sonstige:0,none:0});
   list.forEach(e=>{ row(e.worker_id)[e.kategorie==='reinigung'||e.kategorie==='sonstige'?e.kategorie:'none']+=dur(e); });
   if(pay) Object.keys(pay).forEach(w=>{ if(!S.hoursWorker||S.hoursWorker===w) row(w); });
+  (S.extras||[]).forEach(x=>row(x.worker_id));
   if(!S.hoursWorker) workers().filter(w=>w.role==='worker').forEach(w=>row(w.id));
   if(S.hoursWorker) row(S.hoursWorker);
   const ids=Object.keys(P).sort((a,b)=>pname(a).localeCompare(pname(b))); if(!ids.length) return ''; const anyNone=ids.some(w=>P[w].none);
   return `<div class="card"><b>💶 ${t('katPerWorker')}</b>${pay===false?`<div class="err small">${t('payMissing')}</div>`:''}<div class="tw"><table class="ksum" style="margin-top:6px">
-  <tr><th rowspan="2">${t('worker')}</th><th colspan="${anyNone?3:2}" style="text-align:center">${t('worked')}</th><th colspan="2" style="text-align:center">${t('paid')}</th><th rowspan="2">${t('overtime')}<br><span class="small">${S.hoursYM}</span></th><th rowspan="2">${t('otBal')}</th><th rowspan="2"></th></tr>
+  <tr><th rowspan="2">${t('worker')}</th><th colspan="${anyNone?3:2}" style="text-align:center">${t('worked')}</th><th colspan="2" style="text-align:center">${t('paid')}</th><th rowspan="2">${t('overtime')}<br><span class="small">${S.hoursYM}</span></th><th rowspan="2">${t('otBal')}</th><th rowspan="2" style="color:#9a5a00">${t('pausCol')}</th><th rowspan="2" style="color:#5b2f96">${t('matCol')}</th><th rowspan="2"></th></tr>
   <tr><th style="color:var(--blue)">🔵</th><th style="color:var(--green2)">🟢</th>${anyNone?'<th>⚪</th>':''}<th style="color:var(--blue)">🔵</th><th style="color:var(--green2)">🟢</th></tr>
   ${ids.map(w=>{ const r=P[w], y=(pay||{})[w]||{}; return `<tr><td><b>${esc(pname(w))}</b></td><td style="color:var(--blue);font-weight:700">${fmtDur(r.reinigung)}</td><td style="color:var(--green2);font-weight:700">${fmtDur(r.sonstige)}</td>${anyNone?`<td>${fmtDur(r.none)}</td>`:''}
-   <td>${y.paid_rein!=null?hNum(y.paid_rein):'–'}</td><td>${y.paid_sonst!=null?hNum(y.paid_sonst):'–'}</td><td class="otc">${y.overtime!=null?hNum(y.overtime):'–'}</td><td class="otc" style="background:#fff3df">${hNum((S.otBal||{})[w]||0)}</td>
+   <td>${y.paid_rein!=null?hNum(y.paid_rein):'–'}</td><td>${y.paid_sonst!=null?hNum(y.paid_sonst):'–'}</td><td class="otc">${y.overtime!=null?hNum(y.overtime):'–'}</td><td class="otc" style="background:#fff3df">${hNum((S.otBal||{})[w]||0)}</td><td style="color:#9a5a00;font-weight:700">${exSum(w,'pauschale')}</td><td style="color:#5b2f96;font-weight:700">${exSum(w,'material')}</td>
    <td>${pay!==false?`<button class="btn l sm" onclick="payForm('${w}')">✏️</button>`:''}</td></tr>`; }).join('')}</table></div></div>`;
 }
 function payForm(w){
@@ -1671,6 +1749,8 @@ function exportCsv(){
   Object.entries(sum).sort().forEach(([k,h])=>{ const [w,c]=k.split('|'); rows.push(['',w,c,'','','',h.toFixed(2).replace('.',','),'']); });
   if(S.me.role==='owner'){ const P=S.hoursPay||{}; const ws=Object.keys(P); if(ws.length){ rows.push([]); rows.push(['Abrechnung','Mitarbeiter','Bezahlt Reinigung','Bezahlt Sonstiges','Überstunden Monat','Überstunden-Saldo gesamt','','Notiz']);
     ws.forEach(w=>{ const y=P[w]; if(S.hoursWorker&&S.hoursWorker!==w) return; rows.push(['',pname(w),y.paid_rein!=null?hNum(y.paid_rein):'',y.paid_sonst!=null?hNum(y.paid_sonst):'',y.overtime!=null?hNum(y.overtime):'',hNum((S.otBal||{})[w]||0),'',y.note||'']); }); } }
+  const EX=S.extras||[]; if(EX.length){ rows.push([]); rows.push(['Pauschal / Material','Mitarbeiter','Art','Objekt','Beschreibung','Anzahl','Betrag €','Notiz']);
+    EX.slice().reverse().forEach(x=>rows.push([fmtD(x.day),pname(x.worker_id),x.kind==='pauschale'?'Pauschale':'Materialeinkauf',x.objects?.name||'',x.title+(x.shop?' ('+x.shop+')':''),x.qty!=null?String(x.qty):'',x.amount!=null?Number(x.amount).toFixed(2).replace('.',','):'',x.note||''])); }
   const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   a.download=`Stunden_${S.hoursYM}${S.hoursWorker?'_'+pname(S.hoursWorker).replace(/\s+/g,'_'):''}.csv`; document.body.appendChild(a); a.click(); a.remove();
