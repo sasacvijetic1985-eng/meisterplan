@@ -409,6 +409,8 @@ const L = {
  endBeforeStart:['Ende muss nach Beginn liegen.','End must be after start.','Kraj mora biti posle početka.','Bitiş başlangıçtan sonra olmalı.','Kraj mora biti nakon početka.'],
  photos:['Fotos','Photos','Fotografije','Fotoğraflar','Fotografije'],
  addPhoto:['📷 Foto','📷 Photo','📷 Fotografija','📷 Fotoğraf','📷 Fotografija'],
+ taskAddPhoto:['📷 Fotos hinzufügen','📷 Add photos','📷 Dodaj slike','📷 Fotoğraf ekle','📷 Dodaj slike'],
+ taskPhotosLbl:['Fotos zur Aufgabe','Task photos','Slike uz zadatak','Görev fotoğrafları','Slike uz zadatak'],
  noPhotos:['Noch keine Fotos.','No photos yet.','Još nema fotografija.','Henüz fotoğraf yok.','Još nema fotografija.'],
  uploading:['Fotos werden hochgeladen…','Uploading photos…','Otpremanje fotografija…','Fotoğraflar yükleniyor…','Učitavanje fotografija…'],
  nav_photos:['Fotos','Photos','Slike','Fotoğraflar','Slike'],
@@ -813,7 +815,7 @@ async function route(){
   shell();
   const V={home:vHome,dash:vDash,plan:vPlan,objects:vObjects,wd:vWd,obj:vObj,tasks:vTasks,photos:vPhotos,hours:vHours,mat:vMat,team:vTeam};
   const f=V[S.view]||vObjects;
-  try{ await f(S.param); }catch(e){ $('#main').innerHTML=`<div class="card"><div class="err">${esc(errMsg(e))}</div><div class="mact"><button class="btn" onclick="route()">${t('refresh')}</button></div></div>`; }
+  try{ await f(S.param); loadTaskPhotos(); }catch(e){ $('#main').innerHTML=`<div class="card"><div class="err">${esc(errMsg(e))}</div><div class="mact"><button class="btn" onclick="route()">${t('refresh')}</button></div></div>`; }
 }
 const main = h => { $('#main').innerHTML = h; };
 const person = id => S.people.find(p=>p.id===id);
@@ -1454,7 +1456,9 @@ function taskCard(x){
    ${obj}
    ${x.description?`<div style="white-space:pre-wrap;margin-top:4px">${esc(x.description)}</div>`:''}
    <div class="small muted" style="margin-top:6px">${taskWorkers(x).length?`👷 ${taskWorkerNames(x)} · `:''}${x.due_date?`📅 ${fmtD(x.due_date)} · `:''}${t('createdBy')}: ${esc(pname(x.created_by))} · ${fmtD(x.created_at)}${x.done_at?` · ✓ ${fmtDT(x.done_at)}`:''}</div>
+   <div class="tph" data-tid="${x.id}"></div>
    ${canStatus?`<div class="row" style="margin-top:8px">
+     ${x.object_id?`<label class="btn l sm" style="margin:0">${t('taskAddPhoto')}<input type="file" accept="image/*" multiple hidden onchange="uploadPhotos('${x.object_id}',this.files,'${x.id}',${JSON.stringify(x._objName||x.title||'').replace(/"/g,'&quot;')})"></label>`:''}
      ${x.status!=='in_progress'&&x.status!=='done'?`<button class="btn l sm" onclick="setTaskStatus('${x.id}','in_progress')">${t('st_in_progress')}</button>`:''}
      ${x.status!=='done'?`<button class="btn g sm" onclick="setTaskStatus('${x.id}','done')">✓ ${t('st_done')}</button>`:`<button class="btn l sm" onclick="setTaskStatus('${x.id}','open')">↺ ${t('st_open')}</button>`}
      ${role==='owner'?`<span class="grow"></span><button class="btn l sm" onclick="taskForm('${x.object_id}','${x.id}')">✏️</button><button class="btn l sm" onclick="deleteTask('${x.id}')">🗑</button>`:''}
@@ -1641,16 +1645,16 @@ async function stampImage(file, when, label){
   x.fillText(txt,p,h-p-fs/2,w-p*2);
   return await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));
 }
-async function uploadPhotos(oid, files){
+async function uploadPhotos(oid, files, taskId, tLabel){
   if(!files||!files.length) return;
   toast(t('uploading'),60000);
-  const label=(S.curObj&&S.curObj.id===oid)?S.curObj.name:'';
+  const label=tLabel||((S.curObj&&S.curObj.id===oid)?S.curObj.name:'');
   try{
     for(const f of files){
       const lm=f.lastModified?new Date(f.lastModified):new Date();
       const when=(lm>new Date()||lm<new Date(Date.now()-90*864e5))?new Date():lm;
       const blob=await stampImage(f,when,label);
-      const path=`${oid}/${Date.now()}-${Math.random().toString(36).slice(2,10)}.jpg`;
+      const path=`${oid}/${taskId?`task-${taskId}-`:''}${Date.now()}-${Math.random().toString(36).slice(2,10)}.jpg`;
       const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});
       if(up.error) throw up.error;
       chk(await sb.from('photos').insert({object_id:oid,path,taken_at:when.toISOString(),uploaded_by:S.me.id}));
@@ -1658,6 +1662,25 @@ async function uploadPhotos(oid, files){
     toast(t('uploaded')); route();
   }catch(e){ toast(errMsg(e),5000); }
 }
+/* Slike uz zadatak: putanja u storage-u sadrži "task-<id>-" */
+async function loadTaskPhotos(){
+  const els=[...document.querySelectorAll('.tph[data-tid]')]; if(!els.length) return;
+  const ids=[...new Set(els.map(e=>e.dataset.tid))]; const all=[];
+  try{
+    for(let i=0;i<ids.length;i+=25){
+      const part=ids.slice(i,i+25);
+      const r=await sb.from('photos').select('*, objects(name,address,city)').or(part.map(id=>`path.like.*task-${id}-*`).join(',')).order('taken_at',{ascending:true}).limit(500);
+      (r.data||[]).forEach(p=>all.push(p));
+    }
+    if(!all.length) return;
+    const u=await signPaths(all.map(p=>p.path),7200);
+    S.taskPhotos={};
+    all.forEach(p=>{ const m=String(p.path).match(/task-([0-9a-f-]{36})-/); if(!m) return; (S.taskPhotos[m[1]]=S.taskPhotos[m[1]]||[]).push({...p,url:u[p.path]}); });
+    els.forEach(e=>{ const l=S.taskPhotos[e.dataset.tid]; if(!l||!l.length) return;
+      e.innerHTML=`<div class="small muted" style="margin:8px 0 4px">📷 ${t('taskPhotosLbl')} (${l.length})</div><div class="grid">${l.map((p,i)=>`<div class="ph" onclick="viewTaskPhoto('${e.dataset.tid}',${i})">${p.url?`<img loading="lazy" src="${esc(p.url)}" alt="">`:''}<span>${fmtDT(p.taken_at)} · ${esc((pname(p.uploaded_by)||'').split(' ')[0])}</span></div>`).join('')}</div>`; });
+  }catch(e){}
+}
+function viewTaskPhoto(tid,i){ S.curPhotos=(S.taskPhotos&&S.taskPhotos[tid])||[]; viewPhoto(i); }
 function viewPhoto(i){
   const p=S.curPhotos[i]; if(!p) return;
   const canDel=S.me.role==='owner'||p.uploaded_by===S.me.id;
