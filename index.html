@@ -351,6 +351,9 @@ const L = {
  due:['Fällig bis','Due','Rok','Son tarih','Rok'],
  createdBy:['Erstellt von','Created by','Kreirao','Oluşturan','Kreirao'],
  noTasks:['Keine Aufgaben.','No tasks.','Nema zadataka.','Görev yok.','Nema zadataka.'],
+ reklTag:['⚠️ Reklamation','⚠️ Complaint','⚠️ Reklamacija','⚠️ Şikayet','⚠️ Reklamacija'],
+ reklChip:['⚠️ Reklamationen','⚠️ Complaints','⚠️ Reklamacije','⚠️ Şikayetler','⚠️ Reklamacije'],
+ reklMark:['Als Reklamation markieren (Kundenbeschwerde)','Mark as complaint','Označi kao reklamaciju (žalba kupca)','Şikayet olarak işaretle','Označi kao reklamaciju (žalba kupca)'],
  object:['Objekt','Property','Objekat','Bina','Objekt'],
  chooseObject:['— Objekt wählen —','— choose property —','— izaberi objekat —','— bina seçin —','— odaberi objekt —'],
  startWork:['▶ Arbeit starten','▶ Start work','▶ Počni rad','▶ İşe başla','▶ Počni rad'],
@@ -1448,11 +1451,15 @@ const mineOr = id => `assigned_to.eq.${id},assignees.cs.{${id}}`;
 /* Adresse im Zadatak: Antippen startet direkt die Navigation (Google Maps, Auto) */
 function taskAddrLink(x){ const a=x.objects?oaddr(x.objects):''; if(!a) return '';
   return `<a href="${esc(navUrl(a))}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:6px 10px;border-radius:8px;background:#e8f5e9;color:#1b5e20;font-weight:600;text-decoration:none">📍 ${esc(a)} <span style="font-weight:700">· ${t('driveThere')}</span></a>`; }
+const REKL='⚠️ REKLAMACIJA – ';
+const isRekl = x => /^\s*(⚠️\s*)?REKLAMACIJA\b/i.test((x&&x.title)||'');
+const reklStrip = s => String(s||'').replace(/^\s*(⚠️\s*)?REKLAMACIJA\s*[–:-]?\s*/i,'');
 function taskCard(x){
   const role=S.me.role, canStatus = role==='owner' || role==='worker';
   const obj = x._objName ? `<div class="small muted">🏢 ${esc(x._objName)}</div>${taskAddrLink(x)}` : taskAddrLink(x);
-  return `<div class="card">
-   <div class="row"><div class="grow"><b>${esc(x.title)}</b></div><span class="badge b-${x.status}">${t('st_'+x.status)}</span></div>
+  const rk=isRekl(x);
+  return `<div class="card" ${rk?'style="border-left:5px solid var(--red);background:#fff7f7"':''}>
+   <div class="row"><div class="grow">${rk?`<span class="badge b-red" style="margin-right:6px">${t('reklTag')}</span>`:''}<b>${esc(rk?reklStrip(x.title):x.title)}</b></div><span class="badge b-${x.status}">${t('st_'+x.status)}</span></div>
    ${obj}
    ${x.description?`<div style="white-space:pre-wrap;margin-top:4px">${esc(x.description)}</div>`:''}
    <div class="small muted" style="margin-top:6px">${taskWorkers(x).length?`👷 ${taskWorkerNames(x)} · `:''}${x.due_date?`📅 ${fmtD(x.due_date)} · `:''}${t('createdBy')}: ${esc(pname(x.created_by))} · ${fmtD(x.created_at)}${x.done_at?` · ✓ ${fmtDT(x.done_at)}`:''}</div>
@@ -1482,7 +1489,8 @@ async function taskForm(oid, tid, due){
   modal(`<h3>${tid?t('edit'):t('newTask').replace('+ ','')}</h3>
    ${oid?`<div class="muted">🏢 ${esc((S.curObj&&S.curObj.id===oid)?S.curObj.name:'')}</div><input type="hidden" id="tob" value="${oid}">`:`<label>${t('object')} *</label><select id="tob" onchange="document.getElementById('tnew').hidden=this.value!=='__new'"><option value="">${t('chooseObject')}</option>${role==='owner'?`<option value="__new">${t('newPlace')}</option>`:''}${objs.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select>
    <div id="tnew" hidden class="card" style="margin-top:8px;background:#f7f9fc"><label style="margin-top:0">${t('address')} *</label><input id="tna" placeholder="Musterstraße 1"><label>${t('city')}</label><input id="tnc" placeholder="74076 Heilbronn"><label>${t('customer')}</label><input id="tnk" placeholder="Name / Firma"></div>`}
-   <label>${t('title')} *</label><input id="tti" value="${esc(x.title)}">
+   <label style="display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 10px;border-radius:10px;background:#fde7e7;color:var(--red);font-weight:700;cursor:pointer"><input type="checkbox" id="trk" ${isRekl(x)?'checked':''} style="width:18px;height:18px;margin:0">${t('reklMark')}</label>
+   <label>${t('title')} *</label><input id="tti" value="${esc(isRekl(x)?reklStrip(x.title):x.title)}">
    <label>${t('description')}</label><textarea id="tde">${esc(x.description)}</textarea>
    ${role==='owner'?(()=>{const sel=taskWorkers(x);return `<label>${t('assignedTo')}</label><div id="tas" class="card" style="margin:0;padding:8px 10px;max-height:190px;overflow:auto;background:#f7f9fc">${workers().map(w=>`<label style="display:flex;align-items:center;gap:8px;margin:4px 0;font-weight:500;cursor:pointer"><input type="checkbox" value="${w.id}" ${sel.includes(w.id)?'checked':''} style="width:18px;height:18px;margin:0">${esc(w.full_name||w.email)}</label>`).join('')}</div>`;})():''}
    <label>${t('due')}</label><input id="tdu" type="date" value="${esc(x.due_date||'')}">
@@ -1490,7 +1498,8 @@ async function taskForm(oid, tid, due){
    <div class="mact"><button class="btn l" onclick="closeModal()">${t('cancel')}</button><button class="btn" id="tsave" onclick="saveTask(${tid?`'${tid}'`:'null'})">${t('save')}</button></div>`);
 }
 async function saveTask(tid){
-  const rec={object_id:val('tob'),title:val('tti'),description:val('tde')||null,due_date:val('tdu')||null};
+  const rec={object_id:val('tob'),title:reklStrip(val('tti')),description:val('tde')||null,due_date:val('tdu')||null};
+  if(rec.title&&$('#trk')&&$('#trk').checked) rec.title=REKL+rec.title; else if(!$('#trk')) rec.title=val('tti');
   if(!rec.object_id||!rec.title) return toast(t('required'));
   if(rec.object_id==='__new'){
     const a=val('tna'); if(!a) return toast(t('required'));
@@ -1539,7 +1548,8 @@ function planPick(iso){ S.plan.sel=iso; drawPlanDay(); document.querySelectorAll
 function planTask(x){
   const st=x.status||'open', late=st!=='done'&&x.due_date<todayISO();
   const click=S.me.role==='owner'?`taskForm('${x.object_id}','${x.id}')`:`go('obj','${x.object_id}')`;
-  return `<div class="pt ${st}" onclick="${click}"><div class="row"><div class="pttl grow">${esc(x.title)}</div>${late?`<span class="badge b-red">!</span>`:''}<span class="badge b-${st}">${t('st_'+st)}</span></div>
+  const rk=isRekl(x);
+  return `<div class="pt ${st}" ${rk?'style="border-left:4px solid var(--red)"':''} onclick="${click}"><div class="row"><div class="pttl grow">${rk?`<span class="badge b-red">${t('reklTag')}</span> `:''}${esc(rk?reklStrip(x.title):x.title)}</div>${late?`<span class="badge b-red">!</span>`:''}<span class="badge b-${st}">${t('st_'+st)}</span></div>
    ${taskAddrLink(x)}<div class="small muted">🏢 ${esc(x.objects?.name||'')}${S.me.role!=='client'?` · 👷 ${taskWorkers(x).length?taskWorkerNames(x):`<span style="color:var(--red)">${t('unassigned')}</span>`}`:''}</div></div>`;
 }
 const canAdd = () => S.me.role==='owner'||S.me.role==='worker';
@@ -1583,9 +1593,10 @@ async function vTasks(){
   if(f==='open'||f==='mine') q=q.neq('status','done'); else if(f==='done') q=q.eq('status','done');
   if(f==='mine') q=q.or(mineOr(S.me.id));
   if(f==='today') q=q.neq('status','done').lte('due_date',todayISO());
+  if(f==='rekl') q=q.ilike('title','%REKLAMACIJA%');
   const list=(chk(await q)||[]).map(x=>({...x,_objName:x.objects?.name}));
   main(`<div class="row" style="margin-bottom:10px"><h1 class="grow" style="margin:0">${t('nav_tasks')}</h1><button class="btn g sm" onclick="taskForm()">${t('newTask')}</button></div>
-  <div class="chips">${(S.me.role==='worker'?[['today','today'],['mine','myTasks'],['open','st_open'],['done','st_done'],['all','all']]:S.me.role==='owner'?[['today','today'],['open','st_open'],['done','st_done'],['all','all']]:[['open','st_open'],['done','st_done'],['all','all']]).map(c=>`<button class="chip ${f===c[0]?'on':''}" onclick="S.taskFilter='${c[0]}';route()">${t(c[1])}</button>`).join('')}</div>
+  <div class="chips">${(S.me.role==='worker'?[['today','today'],['mine','myTasks'],['open','st_open'],['rekl','reklChip'],['done','st_done'],['all','all']]:S.me.role==='owner'?[['today','today'],['open','st_open'],['rekl','reklChip'],['done','st_done'],['all','all']]:[['open','st_open'],['done','st_done'],['all','all']]).map(c=>`<button class="chip ${f===c[0]?'on':''}" onclick="S.taskFilter='${c[0]}';route()">${t(c[1])}</button>`).join('')}</div>
   ${list.length?list.map(taskCard).join(''):`<div class="empty">${t('noTasks')}</div>`}`);
 }
 
