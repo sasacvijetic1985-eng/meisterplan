@@ -53,6 +53,14 @@ h2 .sp{flex:1}
 .b-in_progress{background:#e3efff;color:var(--blue)}
 .b-done{background:#e2f4e2;color:var(--green2)}
 .b-red{background:#fde7e7;color:var(--red)}
+@keyframes rkPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.55);background:#dc2626}50%{box-shadow:0 0 0 10px rgba(220,38,38,0);background:#ef4444}}
+@keyframes rkBlink{0%,49%{opacity:1}50%,100%{opacity:.25}}
+.rkalert{color:#fff;border-radius:16px;padding:14px 16px;margin:0 0 14px;cursor:pointer;animation:rkPulse 1.4s ease-in-out infinite}
+.rkalert .rkh{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+.rkalert .rki{font-size:26px;animation:rkBlink 1s steps(1) infinite}
+.rkalert .rkl{margin-top:6px;font-size:13.5px;line-height:1.45;opacity:.95}
+.rkalert .rkb{margin-top:8px;display:inline-block;background:#fff;color:#dc2626;font-weight:800;border-radius:20px;padding:4px 12px;font-size:13px}
+@media (prefers-reduced-motion:reduce){.rkalert,.rkalert .rki{animation:none}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;background:var(--blue);color:#fff}
 .btn.g{background:var(--green)}
 .btn.r{background:var(--red)}
@@ -351,6 +359,9 @@ const L = {
  due:['Fällig bis','Due','Rok','Son tarih','Rok'],
  createdBy:['Erstellt von','Created by','Kreirao','Oluşturan','Kreirao'],
  noTasks:['Keine Aufgaben.','No tasks.','Nema zadataka.','Görev yok.','Nema zadataka.'],
+ reklHome:['OFFENE REKLAMATION','OPEN COMPLAINT','OTVORENA REKLAMACIJA','AÇIK ŞİKAYET','OTVORENA REKLAMACIJA'],
+ reklHomeN:['offene Reklamationen','open complaints','otvorenih reklamacija','açık şikayet','otvorenih reklamacija'],
+ reklOpen:['Öffnen →','Open →','Otvori →','Aç →','Otvori →'],
  reklTag:['⚠️ Reklamation','⚠️ Complaint','⚠️ Reklamacija','⚠️ Şikayet','⚠️ Reklamacija'],
  reklChip:['⚠️ Reklamationen','⚠️ Complaints','⚠️ Reklamacije','⚠️ Şikayetler','⚠️ Reklamacije'],
  reklMark:['Als Reklamation markieren (Kundenbeschwerde)','Mark as complaint','Označi kao reklamaciju (žalba kupca)','Şikayet olarak işaretle','Označi kao reklamaciju (žalba kupca)'],
@@ -898,7 +909,12 @@ async function vHome(){
   const lang=owner?`<div class="small muted center" style="margin:4px 0 14px">${t('homeLangOwner')}</div>`:
    `<div class="langcard"><b>${t('homeLangTitle')}</b><div class="lc">${SHOW_LANGS.map(l=>`<button class="${l===LANG?'on':''}" onclick="setLang('${l}')"><span class="fl">${LFLAGS[l]}</span>${LNAMES[l]}</button>`).join('')}</div></div>`;
   const banner=(owner||worker)?await pushBanner().catch(()=>''):'';
-  main(`${banner}<div class="hero"><div class="hl"><div class="hlogo"></div><div style="min-width:0"><h1>${hi}${first?', '+esc(first):''}! 👋</h1><div class="sub">${esc(dstr.charAt(0).toUpperCase()+dstr.slice(1))} · Cvijetic Hausmeisterservice</div></div></div>
+  let rkHtml='';
+  if(owner||worker){ try{ const rk=(chk(await sb.from('tasks').select('id,title,due_date,objects(name)').neq('status','done').ilike('title','%REKLAMACIJA%').order('due_date').limit(20))||[]).filter(isRekl);
+    if(rk.length) rkHtml=`<div class="rkalert" role="alert" onclick="S.taskFilter='rekl';go('tasks')"><div class="rkh"><span class="rki">🚨</span><span class="grow">${rk.length>1?rk.length+' '+t('reklHomeN').toUpperCase():t('reklHome')}</span></div>
+     <div class="rkl">${rk.slice(0,3).map(x=>`• ${esc(x.objects?.name||'')}${x.due_date?' · 📅 '+fmtD(x.due_date):''}<br><span style="opacity:.85">${esc(reklStrip(x.title))}</span>`).join('<br>')}${rk.length>3?'<br>…':''}</div>
+     <span class="rkb">${t('reklOpen')}</span></div>`; }catch(e){} }
+  main(`${rkHtml}${banner}<div class="hero"><div class="hl"><div class="hlogo"></div><div style="min-width:0"><h1>${hi}${first?', '+esc(first):''}! 👋</h1><div class="sub">${esc(dstr.charAt(0).toUpperCase()+dstr.slice(1))} · Cvijetic Hausmeisterservice</div></div></div>
    <div class="hstats">${stats}</div></div>
    ${run}
    ${lang}
