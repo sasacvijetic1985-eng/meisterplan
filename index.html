@@ -424,6 +424,14 @@ const L = {
  photos:['Fotos','Photos','Fotografije','Fotoğraflar','Fotografije'],
  addPhoto:['📷 Foto','📷 Photo','📷 Fotografija','📷 Fotoğraf','📷 Fotografija'],
  taskAddPhoto:['📷 Fotos hinzufügen','📷 Add photos','📷 Dodaj slike','📷 Fotoğraf ekle','📷 Dodaj slike'],
+ noteAdd:['📝 Notiz / PDF','📝 Note / PDF','📝 Beleška / PDF','📝 Not / PDF','📝 Bilješka / PDF'],
+ noteTitle:['Notiz zur Aufgabe','Task note','Beleška uz zadatak','Görev notu','Bilješka uz zadatak'],
+ noteText:['Notiz','Note','Beleška','Not','Bilješka'],
+ notePh:['z. B. was nicht erledigt werden konnte und warum','e.g. what could not be done and why','npr. šta nije moglo da se uradi i zašto','örn. ne yapılamadı ve neden','npr. što se nije moglo napraviti i zašto'],
+ notePdf:['PDF-Datei (optional)','PDF file (optional)','PDF fajl (opciono)','PDF dosyası (isteğe bağlı)','PDF datoteka (neobavezno)'],
+ noteNeed:['Bitte Notiz schreiben oder PDF auswählen.','Write a note or choose a PDF.','Upiši belešku ili izaberi PDF.','Not yazın veya PDF seçin.','Upiši bilješku ili odaberi PDF.'],
+ noteBadPdf:['Nur PDF-Dateien bis 20 MB.','PDF files up to 20 MB only.','Samo PDF fajl do 20 MB.','Yalnızca 20 MB\'a kadar PDF.','Samo PDF datoteka do 20 MB.'],
+ taskNotesLbl:['Notizen','Notes','Beleške','Notlar','Bilješke'],
  taskPhotosLbl:['Fotos zur Aufgabe','Task photos','Slike uz zadatak','Görev fotoğrafları','Slike uz zadatak'],
  noPhotos:['Noch keine Fotos.','No photos yet.','Još nema fotografija.','Henüz fotoğraf yok.','Još nema fotografija.'],
  uploading:['Fotos werden hochgeladen…','Uploading photos…','Otpremanje fotografija…','Fotoğraflar yükleniyor…','Učitavanje fotografija…'],
@@ -829,7 +837,7 @@ async function route(){
   shell();
   const V={home:vHome,dash:vDash,plan:vPlan,objects:vObjects,wd:vWd,obj:vObj,tasks:vTasks,photos:vPhotos,hours:vHours,mat:vMat,team:vTeam,ugovori:vUgovori};
   const f=V[S.view]||vObjects;
-  try{ await f(S.param); loadTaskPhotos(); }catch(e){ $('#main').innerHTML=`<div class="card"><div class="err">${esc(errMsg(e))}</div><div class="mact"><button class="btn" onclick="route()">${t('refresh')}</button></div></div>`; }
+  try{ await f(S.param); loadTaskPhotos(); loadTaskNotes(); }catch(e){ $('#main').innerHTML=`<div class="card"><div class="err">${esc(errMsg(e))}</div><div class="mact"><button class="btn" onclick="route()">${t('refresh')}</button></div></div>`; }
 }
 const main = h => { $('#main').innerHTML = h; };
 const person = id => S.people.find(p=>p.id===id);
@@ -1514,9 +1522,11 @@ function taskCard(x){
    ${obj}
    ${x.description?`<div style="white-space:pre-wrap;margin-top:4px">${esc(x.description)}</div>`:''}
    <div class="small muted" style="margin-top:6px">${taskWorkers(x).length?`👷 ${taskWorkerNames(x)} · `:''}${x.due_date?`📅 ${fmtD(x.due_date)} · `:''}${t('createdBy')}: ${esc(pname(x.created_by))} · ${fmtD(x.created_at)}${x.done_at?` · ✓ ${fmtDT(x.done_at)}`:''}</div>
+   ${canStatus?`<div class="tnt" data-tid="${x.id}"></div>`:''}
    <div class="tph" data-tid="${x.id}"></div>
    ${canStatus?`<div class="row" style="margin-top:8px">
      ${x.object_id?`<label class="btn l sm" style="margin:0">${t('taskAddPhoto')}<input type="file" accept="image/*" multiple hidden onchange="uploadPhotos('${x.object_id}',this.files,'${x.id}',${JSON.stringify(x._objName||x.title||'').replace(/"/g,'&quot;')})"></label>`:''}
+     <button class="btn l sm" onclick="taskNoteForm('${x.id}')">${t('noteAdd')}</button>
      ${x.status!=='in_progress'&&x.status!=='done'?`<button class="btn l sm" onclick="setTaskStatus('${x.id}','in_progress')">${t('st_in_progress')}</button>`:''}
      ${x.status!=='done'?`<button class="btn g sm" onclick="setTaskStatus('${x.id}','done')">✓ ${t('st_done')}</button>`:`<button class="btn l sm" onclick="setTaskStatus('${x.id}','open')">↺ ${t('st_open')}</button>`}
      ${role==='owner'?`<span class="grow"></span><button class="btn l sm" onclick="taskForm('${x.object_id}','${x.id}')">✏️</button><button class="btn l sm" onclick="deleteTask('${x.id}')">🗑</button>`:''}
@@ -1741,6 +1751,49 @@ async function loadTaskPhotos(){
     els.forEach(e=>{ const l=S.taskPhotos[e.dataset.tid]; if(!l||!l.length) return;
       e.innerHTML=`<div class="small muted" style="margin:8px 0 4px">📷 ${t('taskPhotosLbl')} (${l.length})</div><div class="grid">${l.map((p,i)=>`<div class="ph" onclick="viewTaskPhoto('${e.dataset.tid}',${i})">${p.url?`<img loading="lazy" src="${esc(p.url)}" alt="">`:''}<span>${fmtDT(p.taken_at)} · ${esc((pname(p.uploaded_by)||'').split(' ')[0])}</span></div>`).join('')}</div>`; });
   }catch(e){}
+}
+/* Beleške uz zadatak (tekst i/ili PDF): tabela task_notes, bucket task-files – vide samo vlasnik i radnici */
+async function loadTaskNotes(only){
+  const els=[...document.querySelectorAll('.tnt[data-tid]')].filter(e=>!only||e.dataset.tid===only); if(!els.length) return;
+  const ids=[...new Set(els.map(e=>e.dataset.tid))], by={};
+  try{
+    for(let i=0;i<ids.length;i+=80) (chk(await sb.from('task_notes').select('*').in('task_id',ids.slice(i,i+80)).order('created_at'))||[]).forEach(n=>(by[n.task_id]=by[n.task_id]||[]).push(n));
+    S.taskNotes=Object.assign(S.taskNotes||{},Object.fromEntries(ids.map(id=>[id,by[id]||[]])));
+    els.forEach(e=>{ const l=by[e.dataset.tid]||[];
+      e.innerHTML=l.length?`<div class="small muted" style="margin:8px 0 4px">📝 ${t('taskNotesLbl')} (${l.length})</div>${l.map(n=>`<div style="background:#fff8e1;border-left:4px solid #f5b301;border-radius:8px;padding:8px 10px;margin-bottom:6px">
+       ${n.body?`<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.body)}</div>`:''}
+       ${n.file_path?`<button class="btn l sm" style="margin-top:6px;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left" onclick="taskNoteOpen('${n.task_id}','${n.id}')">📄 ${esc(n.file_name||'PDF')}</button>`:''}
+       <div class="row small muted" style="margin-top:4px"><span class="grow">${esc(pname(n.created_by)||'')} · ${fmtDT(n.created_at)}</span>${S.me.role==='owner'||n.created_by===S.me.id?`<button class="btn l sm" aria-label="${t('delete')}" onclick="taskNoteDel('${n.task_id}','${n.id}')">🗑</button>`:''}</div></div>`).join('')}`:''; });
+  }catch(e){ console.error(e); }
+}
+function taskNoteForm(tid){
+  modal(`<h3>${t('noteTitle')}</h3>
+   <label>${t('noteText')}</label><textarea id="tnb" rows="5" placeholder="${t('notePh')}"></textarea>
+   <label>${t('notePdf')}</label><input id="tnf" type="file" accept="application/pdf,.pdf">
+   <div class="mact"><button class="btn l" onclick="closeModal()">${t('cancel')}</button><button class="btn" id="tnsave" onclick="taskNoteSave('${tid}')">${t('save')}</button></div>`);
+}
+async function taskNoteSave(tid){
+  const body=(val('tnb')||'').trim(), f=($('#tnf').files||[])[0], b=$('#tnsave');
+  if(!body&&!f) return toast(t('noteNeed'));
+  if(f&&(!(f.type==='application/pdf'||/\.pdf$/i.test(f.name))||f.size>20971520)) return toast(t('noteBadPdf'),5000);
+  b.disabled=true; let path=null;
+  try{
+    if(f){
+      path=`${tid}/${Date.now()}-${Math.random().toString(36).slice(2,10)}.pdf`;
+      const up=await sb.storage.from('task-files').upload(path,new Blob([f],{type:'application/pdf'}),{contentType:'application/pdf',upsert:false}); if(up.error) throw up.error;
+    }
+    chk(await sb.from('task_notes').insert({task_id:tid,body:body||null,file_path:path,file_name:f?f.name:null,created_by:S.me.id}));
+    closeModal(); toast(t('saved')); loadTaskNotes(tid);
+  }catch(e){ b.disabled=false; toast(errMsg(e),5000); }
+}
+const taskNote=(tid,id)=>((S.taskNotes||{})[tid]||[]).find(n=>n.id===id);
+async function taskNoteOpen(tid,id){
+  const n=taskNote(tid,id); if(!n||!n.file_path) return; const w=window.open('','_blank');
+  try{ const r=await sb.storage.from('task-files').createSignedUrl(n.file_path,600); if(r.error) throw r.error; if(w) w.location=r.data.signedUrl; else location.href=r.data.signedUrl; }catch(e){ if(w) w.close(); toast(errMsg(e)); }
+}
+async function taskNoteDel(tid,id){
+  const n=taskNote(tid,id); if(!n||!confirm(t('confirmDelete'))) return;
+  try{ if(n.file_path){ const r=await sb.storage.from('task-files').remove([n.file_path]); if(r.error) throw r.error; } chk(await sb.from('task_notes').delete().eq('id',id)); toast(t('saved')); loadTaskNotes(tid); }catch(e){ toast(errMsg(e)); }
 }
 function viewTaskPhoto(tid,i){ S.curPhotos=(S.taskPhotos&&S.taskPhotos[tid])||[]; viewPhoto(i); }
 function viewPhoto(i){
