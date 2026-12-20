@@ -120,6 +120,8 @@ th{background:#f7f9fc;font-size:12px;color:var(--muted)}
 .auth{max-width:420px;margin:7vh auto 0;padding:0 16px}
 .auth .logo{width:88px;height:88px;border-radius:20px;margin:0 auto 10px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .tabs{display:flex;gap:6px;margin-bottom:6px}.tabs .chip{flex:1;text-align:center}
+.tseg{display:flex;gap:8px;margin:0 0 10px}.tseg button{flex:1;padding:11px 8px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:15px;cursor:pointer}.tseg button.on.o{border-color:#e67e22;background:#fff4e8;color:#b85c00}.tseg button.on.d{border-color:#2e9b4f;background:#eaf7ee;color:#1d7a3a}.tseg .n{display:inline-block;min-width:22px;margin-left:6px;padding:1px 7px;border-radius:11px;background:rgba(0,0,0,.08);font-size:13px}
+.tsech{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-size:16px}
 .install{background:var(--green);color:#fff;border:0;border-radius:12px;padding:12px;width:100%;font-weight:700;font-size:15px;cursor:pointer;margin:10px 0}
 .pinbox{font-size:24px;letter-spacing:6px;text-align:center}
 .auth .logo b{color:#9be39b}
@@ -355,6 +357,8 @@ const L = {
  st_open:['Offen','Open','Otvoren','Açık','Otvoren'],
  st_in_progress:['In Arbeit','In progress','U radu','Devam ediyor','U tijeku'],
  st_done:['Erledigt','Done','Završen','Tamamlandı','Završen'],
+ secOpen:['Offene Aufgaben','Open tasks','Otvoreni zadaci','Açık görevler','Otvoreni zadaci'],
+ secDone:['Erledigte Aufgaben','Completed tasks','Završeni zadaci','Tamamlanan görevler','Završeni zadaci'],
  assignedTo:['Zuständig','Assigned to','Zadužen','Sorumlu','Zadužen'],
  due:['Fällig bis','Due','Rok','Son tarih','Rok'],
  createdBy:['Erstellt von','Created by','Kreirao','Oluşturan','Kreirao'],
@@ -1649,16 +1653,29 @@ async function vPlan(){
   if(P.mode==='month') drawPlanDay();
 }
 async function vTasks(){
-  const f=S.taskFilter;
-  let q=sb.from('tasks').select('*, objects(name,address,city)').order('created_at',{ascending:false}).limit(300);
+  let f=S.taskFilter;
+  if(S.me.role!=='worker'&&f==='mine') f=S.taskFilter='open';
+  const isDone=f==='done';
+  let q=sb.from('tasks').select('*, objects(name,address,city)').order(isDone?'done_at':'created_at',{ascending:false,nullsFirst:false}).limit(300);
   if(f==='open'||f==='mine') q=q.neq('status','done'); else if(f==='done') q=q.eq('status','done');
   if(f==='mine') q=q.or(mineOr(S.me.id));
   if(f==='today') q=q.neq('status','done').lte('due_date',todayISO());
   if(f==='rekl') q=q.ilike('title','%REKLAMACIJA%');
   const list=(chk(await q)||[]).map(x=>({...x,_objName:x.objects?.name}));
+  let nOpen='', nDone='';
+  try{ const [a,b]=await Promise.all([sb.from('tasks').select('id',{count:'exact',head:true}).neq('status','done'), sb.from('tasks').select('id',{count:'exact',head:true}).eq('status','done')]); nOpen=a.count??''; nDone=b.count??''; }catch(e){}
+  const chips=(S.me.role==='worker'?[['today','today'],['mine','myTasks'],['open','st_open'],['rekl','reklChip'],['all','all']]:S.me.role==='owner'?[['today','today'],['open','st_open'],['rekl','reklChip'],['all','all']]:[['open','st_open'],['all','all']]);
+  const seg=`<div class="tseg"><button class="o ${!isDone?'on':''}" onclick="S.taskFilter='open';route()">🟠 ${t('secOpen')}<span class="n">${nOpen}</span></button><button class="d ${isDone?'on':''}" onclick="S.taskFilter='done';route()">✅ ${t('secDone')}<span class="n">${nDone}</span></button></div>`;
+  let body;
+  if(f==='all'){
+    const op=list.filter(x=>x.status!=='done'), dn=list.filter(x=>x.status==='done');
+    body=`<div class="tsech">🟠 <b>${t('secOpen')}</b> <span class="muted small">(${op.length})</span></div>${op.length?op.map(taskCard).join(''):`<div class="empty">${t('noTasks')}</div>`}
+    <div class="tsech">✅ <b>${t('secDone')}</b> <span class="muted small">(${dn.length})</span></div>${dn.length?dn.map(taskCard).join(''):`<div class="empty">${t('noTasks')}</div>`}`;
+  } else body=list.length?list.map(taskCard).join(''):`<div class="empty">${t('noTasks')}</div>`;
   main(`<div class="row" style="margin-bottom:10px"><h1 class="grow" style="margin:0">${t('nav_tasks')}</h1><button class="btn g sm" onclick="taskForm()">${t('newTask')}</button></div>
-  <div class="chips">${(S.me.role==='worker'?[['today','today'],['mine','myTasks'],['open','st_open'],['rekl','reklChip'],['done','st_done'],['all','all']]:S.me.role==='owner'?[['today','today'],['open','st_open'],['rekl','reklChip'],['done','st_done'],['all','all']]:[['open','st_open'],['done','st_done'],['all','all']]).map(c=>`<button class="chip ${f===c[0]?'on':''}" onclick="S.taskFilter='${c[0]}';route()">${t(c[1])}</button>`).join('')}</div>
-  ${list.length?list.map(taskCard).join(''):`<div class="empty">${t('noTasks')}</div>`}`);
+  ${seg}
+  ${isDone?'':`<div class="chips">${chips.map(c=>`<button class="chip ${f===c[0]?'on':''}" onclick="S.taskFilter='${c[0]}';route()">${t(c[1])}</button>`).join('')}</div>`}
+  ${body}`);
 }
 
 /* ================= Fotos – Galerie (alle Fotos vom Einsatzort, nach Tag und Objekt sortiert) ================= */
