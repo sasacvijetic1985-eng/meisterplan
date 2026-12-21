@@ -839,7 +839,7 @@ function shell(){
 async function route(){
   if(!S.me) return;
   shell();
-  const V={home:vHome,dash:vDash,plan:vPlan,objects:vObjects,wd:vWd,obj:vObj,tasks:vTasks,done:vDone,photos:vPhotos,hours:vHours,mat:vMat,team:vTeam,ugovori:vUgovori};
+  const V={home:vHome,dash:vDash,plan:vPlan,objects:vObjects,wd:vWd,obj:vObj,tasks:vTasks,done:vDone,photos:vPhotos,hours:vHours,mat:vMat,team:vTeam,ugovori:vUgovori,osiguranje:vOsig};
   const f=V[S.view]||vObjects;
   try{ await f(S.param); loadTaskPhotos(); loadTaskNotes(); }catch(e){ $('#main').innerHTML=`<div class="card"><div class="err">${esc(errMsg(e))}</div><div class="mact"><button class="btn" onclick="route()">${t('refresh')}</button></div></div>`; }
 }
@@ -912,8 +912,8 @@ async function vHome(){
   else if(worker){ const ms=((res[1]||{}).data||[]).reduce((s,e)=>s+((e.ended_at?new Date(e.ended_at):new Date())-new Date(e.started_at)),0); S.homeBadges={tasks:openT};
     stats=`<div class="hs" onclick="go('tasks')"><b>${openT}</b><span>${t('hsOpenTasks')}</span></div><div class="hs" onclick="go('hours')"><b>${fmtDur(ms)}</b><span>${t('hsHours')}</span></div><div class="hs" onclick="go('wd')"><b>❄ ${wdc}</b><span>${t('hsWd')}</span></div>`; }
   else { S.homeBadges={tasks:openT}; stats=`<div class="hs" onclick="go('tasks')"><b>${openT}</b><span>${t('hsOpenTasks')}</span></div>`; }
-  const C={dash:['📊','c-blue'],plan:['📅','c-teal'],objects:['🏢','c-blue'],wd:['❄️','c-ice'],tasks:['✅','c-green'],done:['🏁','c-teal'],photos:['📷','c-rose'],hours:['⏱','c-amber'],mat:['📦','c-violet'],team:['👥','c-gray'],ugovori:['📄','c-violet']};
-  const tiles=(owner?['dash']:[]).concat(navItems().map(n=>n[0]).filter(v=>v!=='home')).flatMap(v=>v==='tasks'?['tasks','done']:[v]).concat(owner?['ugovori']:[]);
+  const C={dash:['📊','c-blue'],plan:['📅','c-teal'],objects:['🏢','c-blue'],wd:['❄️','c-ice'],tasks:['✅','c-green'],done:['🏁','c-teal'],photos:['📷','c-rose'],hours:['⏱','c-amber'],mat:['📦','c-violet'],team:['👥','c-gray'],ugovori:['📄','c-violet'],osiguranje:['🛡️','c-green']};
+  const tiles=(owner?['dash']:[]).concat(navItems().map(n=>n[0]).filter(v=>v!=='home')).flatMap(v=>v==='tasks'?['tasks','done']:[v]).concat(owner?['ugovori','osiguranje']:[]);
   const B=S.homeBadges||{};
   const tileHtml=v=>{ const c=C[v]||['•','c-gray']; const b=B[v]; return `<button class="tile ${c[1]}" onclick="go('${v}')">${b?`<span class="tb">${b}</span>`:''}<span class="ti">${c[0]}</span><span class="tt">${t('nav_'+v)}</span><span class="td">${t('d_'+v)}</span></button>`; };
   const a=S.active;
@@ -937,7 +937,7 @@ async function vHome(){
 /* ================= Ugovori (samo vlasnik) ================= */
 Object.assign(L,{nav_done:['Erledigte Aufgaben','Completed tasks','Završeni zadaci','Tamamlanan görevler','Završeni zadaci'],d_done:['Abgeschlossene Aufträge mit Fotos','Finished jobs with photos','Gotovi poslovi sa slikama i beleškama','Biten işler','Gotovi poslovi sa slikama i bilješkama'],doneSent:['📧 An Hausverwaltung gesendet','📧 Sent to client','📧 Poslato Hausverwaltungu','📧 Gönderildi','📧 Poslano Hausverwaltungu'],doneAll:['Alle','All','Svi','Tümü','Svi'],doneNotSent:['Noch nicht gesendet','Not sent yet','Nije poslato','Gönderilmedi','Nije poslano'],backTasks:['← Offene Aufgaben','← Open tasks','← Otvoreni zadaci','← Açık görevler','← Otvoreni zadaci']});
 Object.assign(L,{nav_ugovori:['Verträge','Contracts','Ugovori','Sözleşmeler','Ugovori'],d_ugovori:['Verträge – nur Inhaber','Contracts – owner only','Ugovori – vidi samo vlasnik','Sözleşmeler','Ugovori – vidi samo vlasnik']});
-async function ugLoad(oid){ let q=sb.from('contracts').select('*, objects(name)').order('signed_on',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false}); if(oid) q=q.eq('object_id',oid); const r=chk(await q)||[]; S.ug=r; return r; }
+async function ugLoad(oid){ let q=sb.from('contracts').select('*, objects(name)').order('signed_on',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false}); if(oid) q=q.eq('object_id',oid); const r=(chk(await q)||[]).filter(c=>!String(c.path||'').startsWith('osiguranje/')); S.ug=r; return r; }
 function ugCard(c,showObj){ return `<div class="card" style="margin-bottom:8px"><b>📄 ${esc(c.title)}</b>${showObj&&c.objects?`<div class="small muted">🏢 ${esc(c.objects.name)}</div>`:''}
  <div class="small muted">${[c.party?'🤝 '+esc(c.party):'',c.signed_on?'✍️ potpisan '+fmtD(c.signed_on):'',c.valid_from?'▶ važi od '+fmtD(c.valid_from):''].filter(Boolean).join(' · ')}</div>
  ${c.notes?`<div class="small" style="margin-top:4px;white-space:pre-wrap">${esc(c.notes)}</div>`:''}
@@ -968,6 +968,31 @@ async function ugOpen(id){ const c=(S.ug||[]).find(x=>x.id===id); if(!c||!c.path
  try{ const r=await sb.storage.from('contracts').createSignedUrl(c.path,600); if(r.error) throw r.error; if(w) w.location=r.data.signedUrl; else location.href=r.data.signedUrl; }catch(e){ if(w) w.close(); toast(errMsg(e)); } }
 async function ugDel(id){ const c=(S.ug||[]).find(x=>x.id===id); if(!c||!confirm(t('confirmDelete'))) return;
  try{ if(c.path) await sb.storage.from('contracts').remove([c.path]); chk(await sb.from('contracts').delete().eq('id',id)); toast(t('saved')); if(S.view==='obj') ugInto(S.param); else route(); }catch(e){ toast(errMsg(e)); } }
+
+/* ================= Osiguranje (samo vlasnik) ================= */
+Object.assign(L,{nav_osiguranje:['Versicherung','Insurance','Osiguranje','Sigorta','Osiguranje'],d_osiguranje:['Versicherungsnachweise – nur Inhaber','Insurance – owner only','Polise i potvrde – vidi samo vlasnik','Sigorta','Police i potvrde – vidi samo vlasnik']});
+async function osLoad(){ const r=chk(await sb.from('contracts').select('*').like('path','osiguranje/%').order('valid_from',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false}))||[]; S.ug=r; return r; }
+function osCard(c){ return `<div class="card" style="margin-bottom:8px"><b>🛡️ ${esc(c.title)}</b>
+ <div class="small muted">${[c.party?'🏦 '+esc(c.party):'',c.valid_from?'📅 datum '+fmtD(c.valid_from):''].filter(Boolean).join(' · ')}</div>
+ ${c.notes?`<div class="small" style="margin-top:4px;white-space:pre-wrap">${esc(c.notes)}</div>`:''}
+ <div class="row" style="margin-top:8px;gap:6px">${c.path?`<button class="btn sm" onclick="ugOpen('${c.id}')">📂 Otvori PDF</button>`:''}<span class="grow"></span><button class="btn r sm" onclick="ugDel('${c.id}')">🗑</button></div></div>`; }
+async function vOsig(){ if(S.me.role!=='owner') return go('home'); const r=await osLoad();
+ main(`<h1>🛡️ Osiguranje</h1><div class="small muted" style="margin-bottom:10px">🔒 Ovu stranicu vidiš samo ti kao vlasnik firme. Ovde su polise i potvrde osiguranja (npr. Betriebshaftpflicht).</div>
+  <button class="btn" style="margin-bottom:12px" onclick="osForm()">+ Novi dokument</button>
+  ${r.length?r.map(osCard).join(''):'<div class="empty">Još nema dokumenata o osiguranju.</div>'}`); }
+function osForm(){ modal(`<h3>Novi dokument osiguranja</h3>
+  <label>Naziv *</label><input id="ost" placeholder="npr. Versicherungsbestätigung Betriebshaftpflicht">
+  <label>Osiguravač</label><input id="osp" placeholder="npr. Continentale Sachversicherung AG">
+  <label>Datum dokumenta</label><input id="osv" type="date">
+  <label>Napomena</label><textarea id="osn" rows="2"></textarea>
+  <label>PDF *</label><input id="osf" type="file" accept="application/pdf,.pdf">
+  <div class="mact"><button class="btn l" onclick="closeModal()">${t('cancel')}</button><button class="btn" id="ossave" onclick="osSave()">${t('save')}</button></div>`); }
+async function osUpload(f,title,party,valid_from,notes){ const path=`osiguranje/${Date.now()}_${f.name.replace(/[^A-Za-z0-9._-]/g,'_')}`;
+ const up=await sb.storage.from('contracts').upload(path,f,{contentType:'application/pdf',upsert:false}); if(up.error) throw up.error;
+ chk(await sb.from('contracts').insert({object_id:null,title,party:party||null,signed_on:null,valid_from:valid_from||null,notes:notes||null,path})); return path; }
+async function osSave(){ const f=(document.getElementById('osf').files||[])[0], title=val('ost'); if(!title||!f) return toast(t('required'));
+ const b=document.getElementById('ossave'); b.disabled=true;
+ try{ await osUpload(f,title,val('osp'),val('osv'),val('osn')); closeModal(); toast(t('saved')); route(); }catch(e){ b.disabled=false; toast(errMsg(e)); } }
 
 /* ================= Übersicht (Inhaber) ================= */
 async function vDash(){
