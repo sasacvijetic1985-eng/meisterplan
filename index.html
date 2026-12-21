@@ -2296,5 +2296,6 @@ async function saveProfile(){
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && S.me && S.me.role==='worker'){ loadActive().then(drawTimer); } });
 if(typeof supabase==='undefined'){ document.getElementById('app').innerHTML='<div class="auth"><div class="card err">'+t('netErr')+'</div></div>'; } else boot();
 </script>
+<script src="bilanz.js"></script>
 </body>
 </html>
