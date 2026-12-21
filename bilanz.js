@@ -104,4 +104,5 @@ const _route=window.route;
 window.route=async function(){ if(S.me&&S.view==='knjig'){ shell(); try{ await vKnjig(); }catch(e){ $('#main').innerHTML=`<div class="card"><div class="err">${esc(errMsg(e))}</div></div>`; } return; } return _route.apply(this,arguments); };
 const _home=window.vHome;
 window.vHome=async function(){ const r=await _home.apply(this,arguments); if(S.me&&S.me.role==='owner'){ const tl=document.querySelector('.tiles'); if(tl&&!tl.querySelector('.tile-knjig')){ const b=document.createElement('button'); b.className='tile c-green tile-knjig'; b.onclick=()=>go('knjig'); b.innerHTML=`<span class="ti">📚</span><span class="tt">${t('nav_knjig')}</span><span class="td">${t('d_knjig')}</span>`; tl.appendChild(b); } } return r; };
+if(S.me&&(S.view==='home'||S.view==='knjig')) route();
 })();
