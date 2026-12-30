@@ -350,6 +350,14 @@ const L = {
  noWorkersYet:['Noch keine Mitarbeiter freigeschaltet (Team).','No workers approved yet (Team).','Još nema odobrenih radnika (Tim).','Henüz onaylı çalışan yok (Ekip).','Još nema odobrenih radnika (Tim).'],
  search:['Suchen…','Search…','Pretraga…','Ara…','Pretraga…'],
  all:['Alle','All','Svi','Tümü','Svi'],
+ cleanBtn:['🧹 Gebäudereinigung einteilen','🧹 Plan building cleaning','🧹 Čišćenje zgrada – izaberi zgrade','🧹 Bina temizliği planla','🧹 Čišćenje zgrada – izaberi zgrade'],
+ cleanT:['Reinigung','Cleaning','Čišćenje zgrade','Temizlik','Čišćenje zgrade'],
+ cleanWhich:['Welche Gebäude?','Which buildings?','Koje zgrade?','Hangi binalar?','Koje zgrade?'],
+ cleanWho:['Wer reinigt?','Who cleans?','Ko čisti?','Kim temizliyor?','Tko čisti?'],
+ cleanGrp:['Objekte mit Reinigung','Properties with cleaning','Zgrade gde se čisti','Temizlik yapılan binalar','Zgrade gdje se čisti'],
+ cleanOther:['Andere Objekte','Other properties','Ostali objekti','Diğer binalar','Ostali objekti'],
+ cleanSel:['ausgewählt','selected','izabrano','seçildi','izabrano'],
+ cleanNeed:['Bitte Gebäude und Mitarbeiter auswählen','Select buildings and workers','Izaberi bar jednu zgradu i bar jednog radnika','Bina ve çalışan seçin','Odaberi bar jednu zgradu i bar jednog radnika'],
  newTask:['+ Neue Aufgabe','+ New task','+ Novi zadatak','+ Yeni görev','+ Novi zadatak'],
  title:['Was ist zu tun?','What needs doing?','Šta treba uraditi?','Ne yapılacak?','Što treba napraviti?'],
  description:['Details','Details','Detalji','Ayrıntılar','Detalji'],
@@ -1610,6 +1618,38 @@ async function saveTask(tid){
     closeModal(); toast(t('saved')); route();
   }catch(e){ $('#tsave').disabled=false; toast(errMsg(e)); }
 }
+/* ================= Čišćenje zgrada: više zgrada odjednom (samo vlasnik) – po jedan zadatak za svaku zgradu ================= */
+const cleanBtn = due => S.me.role==='owner'?`<button class="btn" style="width:100%;margin-bottom:10px" onclick="cleanForm(${due||'null'})">${t('cleanBtn')}</button>`:'';
+async function cleanForm(due){
+  if(S.me.role!=='owner') return;
+  let objs; try{ objs=chk(await sb.from('objects').select('id,name,address,city,services').eq('active',true).order('name'))||[]; }catch(e){ return toast(errMsg(e)); }
+  const isClean=o=>/reinigung/i.test([].concat(o.services||[]).join(','));
+  const box='display:flex;align-items:center;gap:10px;margin:0;padding:8px 0;font-weight:500;cursor:pointer', cb='width:22px;height:22px;margin:0;flex:none';
+  const line=o=>`<label class="clo" data-q="${esc([o.name,o.address,o.city].join(' ').toLowerCase())}" style="${box}"><input type="checkbox" value="${o.id}" style="${cb}" onchange="cleanCount()"><span>${esc(o.name)}${o.city?`<span class="small muted"> · ${esc(o.city)}</span>`:''}</span></label>`;
+  const grp=(k,l)=>l.length?`<div class="small muted" style="margin-top:8px;font-weight:700">${t(k)}</div>${l.map(line).join('')}`:'';
+  const d=due||todayISO();
+  modal(`<h3>${t('cleanBtn')}</h3>
+   <label>${t('cleanWhich')} * <b id="clc"></b></label><input id="clq" placeholder="${t('search')}" oninput="cleanFilter(this.value)">
+   <div id="clo" class="card" style="margin:6px 0 0;padding:4px 10px;max-height:300px;overflow:auto;background:#f7f9fc">${grp('cleanGrp',objs.filter(isClean))}${grp('cleanOther',objs.filter(o=>!isClean(o)))}</div>
+   <label>${t('cleanWho')} *</label><div id="clw" class="card" style="margin:0;padding:4px 10px;max-height:220px;overflow:auto;background:#f7f9fc">${workers().map(w=>`<label style="${box}"><input type="checkbox" value="${w.id}" style="${cb}">${esc(w.full_name||w.email)}</label>`).join('')}</div>
+   <label>${t('due')}</label><input id="cld" type="date" value="${esc(d)}">
+   <label>${t('description')}</label><textarea id="cln"></textarea>
+   <div class="row" style="align-items:flex-end"><div class="grow"><label>${t('repeat')}</label><select id="clr" onchange="document.getElementById('clu').disabled=this.value==='none'">${['none','w1','w2','m1'].map(m=>`<option value="${m}">${t('rp_'+m)}</option>`).join('')}</select></div><div class="grow"><label>${t('rp_until')}</label><input id="clu" type="date" disabled value="${addDaysISO(d,91)}"></div></div>
+   <div class="mact"><button class="btn l" onclick="closeModal()">${t('cancel')}</button><button class="btn" id="cls" onclick="saveClean()">${t('save')}</button></div>`);
+}
+function cleanFilter(q){ q=q.trim().toLowerCase(); document.querySelectorAll('.clo').forEach(e=>e.style.display=e.dataset.q.includes(q)?'flex':'none'); }
+function cleanCount(){ const n=document.querySelectorAll('#clo input:checked').length; $('#clc').textContent=n?`– ${t('cleanSel')}: ${n}`:''; }
+async function saveClean(){
+  const pick=q=>[...document.querySelectorAll(q+' input:checked')].map(c=>c.value), obs=pick('#clo'), ws=pick('#clw');
+  if(!obs.length||!ws.length||!val('cld')) return toast(t('cleanNeed'));
+  const dates=repeatDates(val('cld'),$('#clr').value,val('clu'));
+  $('#cls').disabled=true;
+  try{
+    chk(await sb.from('tasks').insert(dates.flatMap(d=>obs.map(o=>({object_id:o,title:t('cleanT'),description:val('cln')||null,due_date:d,assignees:ws,assigned_to:ws[0],created_by:S.me.id})))));
+    await sb.from('object_workers').upsert(obs.flatMap(o=>ws.map(w=>({object_id:o,worker_id:w}))),{onConflict:'object_id,worker_id',ignoreDuplicates:true});
+    closeModal(); toast(`${t('saved')} (${dates.length*obs.length})`); route();
+  }catch(e){ const b=$('#cls'); if(b) b.disabled=false; toast(errMsg(e)); }
+}
 /* ================= Plan (Kalender) ================= */
 const isoOf = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const dOf = iso => { const [y,m,d]=iso.split('-').map(Number); return new Date(y,m-1,d); };
@@ -1672,7 +1712,7 @@ async function vPlan(){
     body=`<div class="cal">${heads}${cells}</div><div id="pday"></div>`;
   }
   main(`<div class="row" style="margin-bottom:10px"><h1 class="grow" style="margin:0">${t('planTitle')}</h1>${canAdd()?`<button class="btn g sm" onclick="taskForm(null,null,S.plan.sel||todayISO())">${t('newTask')}</button>`:''}</div>
-  <div class="row" style="margin-bottom:10px"><div class="chips" style="margin:0">${[['week','week'],['month','monthV']].map(c=>`<button class="chip ${P.mode===c[0]?'on':''}" onclick="planMode('${c[0]}')">${t(c[1])}</button>`).join('')}</div><span class="grow"></span>
+  ${cleanBtn('S.plan.sel')}<div class="row" style="margin-bottom:10px"><div class="chips" style="margin:0">${[['week','week'],['month','monthV']].map(c=>`<button class="chip ${P.mode===c[0]?'on':''}" onclick="planMode('${c[0]}')">${t(c[1])}</button>`).join('')}</div><span class="grow"></span>
    ${owner?`<select id="pwk" style="width:auto;max-width:190px" onchange="S.plan.worker=this.value;route()"><option value="">${t('allWorkers')}</option><option value="__none" ${P.worker==='__none'?'selected':''}>${t('unassigned')}</option>${workers().map(w=>`<option value="${w.id}" ${w.id===P.worker?'selected':''}>${esc(w.full_name||w.email)}</option>`).join('')}</select>`:''}</div>
   <div class="calnav"><button class="btn l sm" aria-label="‹" onclick="planShift(-1)">‹</button><div class="ttl">${esc(title)}</div><button class="btn l sm" onclick="planToday()">${t('todayBtn')}</button><button class="btn l sm" aria-label="›" onclick="planShift(1)">›</button></div>
   ${body}`);
@@ -1689,7 +1729,7 @@ async function vTasks(){
   const [nOpen,nDone]=await taskCounts();
   const chips=(S.me.role==='worker'?[['today','today'],['mine','myTasks'],['open','st_open'],['rekl','reklChip']]:S.me.role==='owner'?[['today','today'],['open','st_open'],['rekl','reklChip']]:[['open','st_open']]);
   main(`<div class="row" style="margin-bottom:10px"><h1 class="grow" style="margin:0">${t('nav_tasks')}</h1><button class="btn g sm" onclick="taskForm()">${t('newTask')}</button></div>
-  ${taskSeg('open',nOpen,nDone)}
+  ${cleanBtn()}${taskSeg('open',nOpen,nDone)}
   <div class="chips">${chips.map(c=>`<button class="chip ${f===c[0]?'on':''}" onclick="S.taskFilter='${c[0]}';route()">${t(c[1])}</button>`).join('')}</div>
   ${list.length?list.map(taskCard).join(''):`<div class="empty">${t('noTasks')}</div>`}`);
 }
