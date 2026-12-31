@@ -406,6 +406,10 @@ const L = {
  matAmount:['Betrag € *','Amount € *','Iznos € *','Tutar € *','Iznos € *'],
  receipt:['📷 Foto vom Kassenbon','📷 Receipt photo','📷 Slika računa','📷 Fiş fotoğrafı','📷 Slika računa'],
  receiptShow:['Beleg','Receipt','Račun','Fiş','Račun'],
+ otherJob:['📋 Anderes (ohne Adresse)','📋 Other (no address)','📋 Ostalo (bez adrese)','📋 Diğer (adressiz)','📋 Ostalo (bez adrese)'],
+ otherLbl:['Anderes','Other','Ostalo','Diğer','Ostalo'],
+ otherWhat:['Was hast du gemacht? *','What did you do? *','Šta si radio? *','Ne yaptınız? *','Što si radio? *'],
+ otherPh:['z. B. Müll entsorgt, zum Baumarkt gefahren','e.g. took waste to the dump, went to the store','npr. odvoz otpada, odlazak po materijal','örn. atık götürüldü, malzeme alındı','npr. odvoz otpada, odlazak po materijal'],
  placeFree:['Wo gearbeitet? (frei eintippen)','Where did you work? (type freely)','Gde si radio? (upiši sam)','Nerede çalıştınız? (serbest yazın)','Gdje si radio? (upiši sam)'],
  placePh:['z. B. mehrere Adressen, Neckarsulm + Weinsberg','e.g. several addresses, Neckarsulm + Weinsberg','npr. više adresa, Neckarsulm + Weinsberg','örn. birden fazla adres, Neckarsulm + Weinsberg','npr. više adresa, Neckarsulm + Weinsberg'],
  objChooseOpt:['Oder Objekt aus der Liste (optional)','Or pick a property (optional)','Ili izaberi objekat sa liste (nije obavezno)','Veya listeden bina seçin (isteğe bağlı)','Ili odaberi objekt s popisa (nije obavezno)'],
@@ -2025,9 +2029,12 @@ async function savePay(){
   try{ chk(await sb.from('hour_payroll').upsert(rec,{onConflict:'worker_id,ym'})); closeModal(); toast(t('saved')); route(); }catch(e){ $('#psave').disabled=false; toast(errMsg(e)); }
 }
 // Frei eingetippter Ort steht als erste Zeile der Notiz: "📍 Ort"
+// "Ostalo" (Arbeit ohne Adresse) = Kategorie sonstige + erste Notizzeile "📋 Ostalo"
+const H_OTHER='📋 Ostalo';
+const hOther=e=>((e&&e.note)||'').split('\n')[0]===H_OTHER;
 const hPlace=e=>{ const m=/^📍 ([^\n]*)/.exec((e&&e.note)||''); return m?m[1]:''; };
-const hNote=e=>((e&&e.note)||'').replace(/^📍 [^\n]*\n?/,'');
-const hWhere=e=>[e.objects?.name,hPlace(e)].filter(Boolean).join(' · ');
+const hNote=e=>hOther(e)?e.note.split('\n').slice(1).join('\n'):((e&&e.note)||'').replace(/^📍 [^\n]*\n?/,'');
+const hWhere=e=>[hOther(e)?'📋 '+t('otherLbl'):'',e.objects?.name,hPlace(e)].filter(Boolean).join(' · ');
 async function hourForm(id){
   const owner=S.me.role==='owner';
   const e = id ? S.hoursList.find(x=>x.id===id) : null;
@@ -2037,22 +2044,25 @@ async function hourForm(id){
   const hm=x=>{ const z=new Date(x); return pad(z.getHours())+':'+pad(z.getMinutes()); };
   modal(`<h3>${e?t('edit'):t('manualEntry').replace('+ ','')}</h3>
    ${owner?`<label>${t('worker')} *</label><select id="hw">${workers().map(w=>`<option value="${w.id}" ${(e?e.worker_id:(S.hoursWorker||S.me.id))===w.id?'selected':''}>${esc(w.full_name||w.email)}</option>`).join('')}</select>`:''}
-   <label>${t('katChoose')}</label>${katPick(e?e.kategorie:null)}
-   <label>${t('placeFree')}</label><input id="hp" maxlength="200" value="${esc(hPlace(e))}" placeholder="${esc(t('placePh'))}">
-   <label>${t('objChooseOpt')}</label><select id="ho" onchange="hoPick(this.value)"><option value="">${t('objOpt')}</option>${objs.map(o=>`<option value="${o.id}" ${e&&e.object_id===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select>
+   <label>${t('katChoose')}</label>${katPick(e&&!hOther(e)?e.kategorie:null).replace(/<\/div>$/,`<button type="button" class="sonst ${hOther(e)?'on':''}" style="flex:1 1 100%;grid-column:1/-1" data-k="ostalo" onclick="katSet(this)">${t('otherJob')}</button></div>`).replace('class="kpick"','class="kpick" style="flex-wrap:wrap" onclick="hfMode()"')}
+   <div id="hwhere"><label>${t('placeFree')}</label><input id="hp" maxlength="200" value="${esc(hPlace(e))}" placeholder="${esc(t('placePh'))}">
+   <label>${t('objChooseOpt')}</label><select id="ho" onchange="hoPick(this.value)"><option value="">${t('objOpt')}</option>${objs.map(o=>`<option value="${o.id}" ${e&&e.object_id===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select></div>
+   <div id="hother" style="display:none"><label>${t('otherWhat')}</label><textarea id="hx" placeholder="${esc(t('otherPh'))}">${esc(hOther(e)?hNote(e):'')}</textarea></div>
    <label>${t('date')} *</label><input id="hd" type="date" value="${dIso}">
    <div class="row"><div class="grow"><label>${t('from')} *</label><input id="hf" type="time" value="${e?hm(e.started_at):'07:00'}"></div><div class="grow"><label>${t('to')} *</label><input id="ht" type="time" value="${e&&e.ended_at?hm(e.ended_at):'08:00'}"></div></div>
-   <label>${t('note')}</label><textarea id="hn">${esc(hNote(e))}</textarea>
+   <div id="hnote"><label>${t('note')}</label><textarea id="hn">${esc(hOther(e)?'':hNote(e))}</textarea></div>
    <div class="mact">${e?`<button class="btn r" style="margin-right:auto" onclick="deleteHour('${id}')">${t('delete')}</button>`:''}<button class="btn l" onclick="closeModal()">${t('cancel')}</button><button class="btn" id="hsave" onclick="saveHour(${id?`'${id}'`:'null'})">${t('save')}</button></div>`);
+  hfMode();
 }
+function hfMode(){ const o=katVal()==='ostalo', v=(i,on)=>{ const x=$(i); if(x) x.style.display=on?'':'none'; }; v('#hwhere',!o); v('#hnote',!o); v('#hother',o); }
 function hoPick(v){ if(!v||katVal()) return; const o=(S.hfObjs||[]).find(x=>x.id===v); const b=document.querySelector('#kpick button[data-k="'+katGuess(o)+'"]'); if(b) katSet(b); }
 async function saveHour(id){
-  const oid=val('ho'), d=val('hd'), f=val('hf'), to=val('ht'), kat=katVal();
-  if(!d||!f||!to||!kat) return toast(t('required'));
+  const other=katVal()==='ostalo', oid=other?null:val('ho'), d=val('hd'), f=val('hf'), to=val('ht'), kat=other?'sonstige':katVal(), what=(val('hx')||'').trim();
+  if(!d||!f||!to||!kat||(other&&!what)) return toast(t('required'));
   const s=new Date(d+'T'+f), en=new Date(d+'T'+to);
   if(en<=s) return toast(t('endBeforeStart'));
   const pl=(val('hp')||'').trim(), nt=(val('hn')||'').trim();
-  const rec={object_id:oid||null,kategorie:kat,started_at:s.toISOString(),ended_at:en.toISOString(),note:[pl?'📍 '+pl:'',nt].filter(Boolean).join('\n')||null,worker_id:S.me.role==='owner'?val('hw'):S.me.id};
+  const rec={object_id:oid||null,kategorie:kat,started_at:s.toISOString(),ended_at:en.toISOString(),note:other?H_OTHER+'\n'+what:([pl?'📍 '+pl:'',nt].filter(Boolean).join('\n')||null),worker_id:S.me.role==='owner'?val('hw'):S.me.id};
   $('#hsave').disabled=true;
   try{
     if(id) chk(await sb.from('time_entries').update(rec).eq('id',id)); else chk(await sb.from('time_entries').insert(rec));
