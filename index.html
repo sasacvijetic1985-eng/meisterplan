@@ -441,21 +441,25 @@ const L = {
  paidSonst:['Bezahlt – sonstige Arbeiten (Std.)','Paid – other work (h)','Plaćeno – ostali radovi (sati)','Ödendi – diğer işler (saat)','Plaćeno – ostali radovi (sati)'],
  overtimeH:['Überstunden (Std.)','Overtime (h)','Prekovremeni sati','Fazla mesai (saat)','Prekovremeni sati'],
  otBal:['Überstunden-Saldo gesamt','Total overtime balance','Ukupno prekovremenih (saldo)','Toplam fazla mesai','Ukupno prekovremenih (saldo)'],
- pbTitle:['Meine Stunden: bezahlt / offen','My hours: paid / unpaid','Moji sati: plaćeno / neplaćeno','Saatlerim: ödenen / ödenmeyen','Moji sati: plaćeno / neplaćeno'],
- pbTitleO:['Stunden: bezahlt / offen','Hours: paid / unpaid','Sati: plaćeno / neplaćeno','Saatler: ödenen / ödenmeyen','Sati: plaćeno / neplaćeno'],
+ pbTitle:['Meine Stunden','My hours','Moji sati','Saatlerim','Moji sati'],
+ pbTitleO:['Stundenkonto','Hours account','Stanje sati','Saat hesabı','Stanje sati'],
  pbAll:['Eingetragen','Entered','Upisano','Girilen','Upisano'],
  pbUnpaid:['Nicht bezahlt','Unpaid','Neplaćeno','Ödenmedi','Neplaćeno'],
  pbUnpaidAll:['Nicht bezahlt gesamt','Unpaid in total','Neplaćeno ukupno','Toplam ödenmeyen','Neplaćeno ukupno'],
  pbPart:['Teilweise','Partly','Delimično','Kısmen','Djelomično'],
  pbOver:['Im Voraus bezahlt','Paid in advance','Plaćeno unapred','Önceden ödendi','Plaćeno unaprijed'],
- pbHint:['Offene Stunden bleiben stehen, bis sie bezahlt sind. Zuerst werden immer die ältesten Stunden bezahlt.','Unpaid hours stay until they are paid. The oldest hours are always paid first.','Neplaćeni sati ostaju upisani dok se ne plate. Uvek se prvo plaćaju najstariji sati.','Ödenmeyen saatler ödenene kadar kalır. Önce en eski saatler ödenir.','Neplaćeni sati ostaju upisani dok se ne plate. Uvijek se prvo plaćaju najstariji sati.'],
+ pbHint:['Wenn ein Monat bezahlt wird, gehen die übrigen Stunden automatisch zu den Überstunden.','When a month is paid, the remaining hours go to overtime automatically.','Kad se mesec plati, ostatak sati automatski prelazi u prekovremene.','Ay ödendiğinde kalan saatler otomatik olarak fazla mesaiye geçer.','Kad se mjesec plati, ostatak sati automatski prelazi u prekovremene.'],
  pbFail:['Zahlungsstand konnte nicht geladen werden.','Payment status could not be loaded.','Stanje plaćanja trenutno nije moglo da se učita.','Ödeme durumu yüklenemedi.','Stanje plaćanja trenutačno se nije moglo učitati.'],
- payAllBtn:['✓ Alles bezahlt','✓ All paid','✓ Sve plaćeno','✓ Tümü ödendi','✓ Sve plaćeno'],
+ payAllBtn:['✓ Ganzen Monat bezahlt','✓ Whole month paid','✓ Plaćen ceo mesec','✓ Tüm ay ödendi','✓ Plaćen cijeli mjesec'],
  payRest:['Bleibt offen','Remains unpaid','Ostaje neplaćeno','Ödenmeyen kalan','Ostaje neplaćeno'],
- payHow:['Trag ein, wie viele Stunden du in diesem Monat bezahlst, auch ältere.','Enter how many hours you pay this month, including older ones.','Upiši koliko sati plaćaš u ovom mesecu, i ako su stariji.','Bu ay ödediğiniz saatleri yazın, eskiler dahil.','Upiši koliko sati plaćaš u ovom mjesecu, i ako su stariji.'],
- oldAdd:['+ Alte Stunden','+ Old hours','+ Stari sati','+ Eski saatler','+ Stari sati'],
- oldTitle:['Alte offene Stunden','Old unpaid hours','Stari neplaćeni sati','Eski ödenmemiş saatler','Stari neplaćeni sati'],
- oldHint:['Nur Stunden, die noch nicht bezahlt und noch nicht in der App eingetragen sind. Ein Eintrag pro Monat reicht.','Only hours that are unpaid and not yet in the app. One entry per month is enough.','Samo sati koji nisu plaćeni i još nisu upisani u aplikaciju. Dovoljan je jedan upis po mesecu.','Yalnızca ödenmemiş ve uygulamaya girilmemiş saatler. Ay başına bir kayıt yeterli.','Samo sati koji nisu plaćeni i još nisu upisani u aplikaciju. Dovoljan je jedan upis po mjesecu.'],
+ payHow:['Trag ein, was du für diesen Monat bezahlst. Der Rest geht zu den Überstunden. Mehr als gearbeitet = Überstunden werden ausbezahlt.','Enter what you pay for this month. The rest goes to overtime. More than worked = overtime is paid out.','Upiši koliko sati plaćaš za ovaj mesec. Ostatak ide u prekovremene. Ako upišeš više nego što je radio, skida se od prekovremenih.','Bu ay için ödediğinizi yazın. Kalanı fazla mesaiye geçer. Çalışılandan fazlası fazla mesaiden düşülür.','Upiši koliko sati plaćaš za ovaj mjesec. Ostatak ide u prekovremene. Ako upišeš više nego što je radio, skida se od prekovremenih.'],
+ oldAdd:['+ Überstunden','+ Overtime','+ Prekovremeni','+ Fazla mesai','+ Prekovremeni'],
+ oldTitle:['Überstunden bis 30.11.2026','Overtime until 30.11.2026','Prekovremeni do 30.11.2026.','30.11.2026 tarihine kadar fazla mesai','Prekovremeni do 30.11.2026.'],
+ oldHint:['Trag alle noch nicht bezahlten Überstunden auf einmal ein, nach Art der Arbeit. Stunden ab Dezember 2026 gehören nicht hierher, die trägst du Tag für Tag ein.','Enter all unpaid overtime at once, by type of work. Hours from December 2026 do not belong here, add them day by day.','Upiši odjednom sve prekovremene sate koji ti još nisu plaćeni, po vrsti posla. Sati od decembra 2026. ne idu ovde, njih upisuješ dan po dan.','Ödenmemiş tüm fazla mesaiyi iş türüne göre bir kerede yazın. Aralık 2026 ve sonrası buraya yazılmaz, gün gün girilir.','Upiši odjednom sve prekovremene sate koji ti još nisu plaćeni, po vrsti posla. Sati od prosinca 2026. ne idu ovdje, njih upisuješ dan po dan.'],
+ otTotal:['Überstunden gesamt','Total overtime','Prekovremeni ukupno','Toplam fazla mesai','Prekovremeni ukupno'],
+ otTo:['Zu Überstunden','To overtime','U prekovremene','Fazla mesaiye','U prekovremene'],
+ otAfter:['Überstunden danach','Overtime afterwards','Prekovremeni posle toga','Sonraki fazla mesai','Prekovremeni nakon toga'],
+ otTag:['Überstunden','Overtime','Prekovremeno','Fazla mesai','Prekovremeno'],
  oldMonth:['Für welchen Monat? *','For which month? *','Za koji mesec? *','Hangi ay için? *','Za koji mjesec? *'],
  oldHours:['Wie viele Stunden? *','How many hours? *','Koliko sati? *','Kaç saat? *','Koliko sati? *'],
  otCalc:['= Gearbeitet − Bezahlt','= worked − paid','= radio − plaćeno','= çalışılan − ödenen','= radio − plaćeno'],
@@ -1981,57 +1985,72 @@ async function payLoad(owner){
     const pays=[]; let ents=[];
     if(owner){ for(let i=0;;i+=1000){ const d=chk(await sb.from('hour_payroll').select('*').order('ym').order('worker_id').range(i,i+999))||[]; pays.push(...d); if(d.length<1000) break; } }
     else (chk(await sb.rpc('my_hour_payroll'))||[]).forEach(x=>pays.push({...x,worker_id:S.me.id}));
-    for(let i=0;;i+=1000){ let q=sb.from('time_entries').select('id,worker_id,kategorie,started_at,ended_at').not('ended_at','is',null).order('started_at').order('id').range(i,i+999); if(!owner) q=q.eq('worker_id',S.me.id); const d=chk(await q)||[]; ents=ents.concat(d); if(d.length<1000) break; }
+    for(let i=0;;i+=1000){ let q=sb.from('time_entries').select('id,worker_id,kategorie,started_at,ended_at,note').not('ended_at','is',null).order('started_at').order('id').range(i,i+999); if(!owner) q=q.eq('worker_id',S.me.id); const d=chk(await q)||[]; ents=ents.concat(d); if(d.length<1000) break; }
     return payCompute(ents,pays);
   }catch(e){ console.error('payLoad',e); return null; }
 }
+// Stundenkonto: Zahlung eines Monats deckt zuerst diesen Monat, Rest des Monats -> Überstunden, Mehrzahlung -> baut Überstunden ab.
+// Abgerechnet ist jeder Monat bis zum letzten Monat mit eingetragener Zahlung. Alte Überstunden (hOld) zählen immer als Überstunden.
 function payCompute(ents,pays){
-  const W={}, E={}, w=id=>W[id]||(W[id]={r:{all:0,paid:0},s:{all:0,paid:0},m:{}}), left={};
-  pays.forEach(p=>{ const x=w(p.worker_id); x.r.paid+=Number(p.paid_rein)||0; x.s.paid+=Number(p.paid_sonst)||0; });
-  Object.keys(W).forEach(id=>{ left[id]={r:W[id].r.paid,s:W[id].s.paid}; });
-  ents.forEach(e=>{ const x=w(e.worker_id), c=hCat(e), h=hLen(e), l=left[e.worker_id]||(left[e.worker_id]={r:0,s:0});
-    let cov=Math.min(h,Math.max(0,l[c])); if(h-cov<0.01) cov=h; l[c]-=cov; x[c].all+=h; E[e.id]={h,cov};
-    const ym=ymOf(e.started_at), m=x.m[ym]||(x.m[ym]={all:0,cov:0}); m.all+=h; m.cov+=cov; });
+  const W={}, E={}, by={}, z=()=>({r:0,s:0});
+  const w=id=>W[id]||(W[id]={old:z(),paid:z(),ot:z(),pend:z(),m:{},last:''}), mon=(x,ym)=>x.m[ym]||(x.m[ym]={work:z(),paid:z(),done:false});
+  pays.forEach(p=>{ if(p.paid_rein==null&&p.paid_sonst==null) return; const x=w(p.worker_id), m=mon(x,p.ym); m.paid={r:Number(p.paid_rein)||0,s:Number(p.paid_sonst)||0}; x.paid.r+=m.paid.r; x.paid.s+=m.paid.s; if(p.ym>x.last) x.last=p.ym; });
+  ents.forEach(e=>{ const x=w(e.worker_id), c=hCat(e), h=hLen(e), old=hOld(e), ym=ymOf(e.started_at); E[e.id]={h,cov:0,ot:old||ym<=x.last}; (by[e.worker_id]=by[e.worker_id]||[]).push({id:e.id,c,ym,old}); if(old) x.old[c]+=h; else mon(x,ym).work[c]+=h; });
+  Object.keys(W).forEach(id=>{ const x=W[id], L=by[id]||[], yms=Object.keys(x.m).sort();
+    ['r','s'].forEach(c=>{ x.ot[c]=x.old[c]; let pool=0; const open=L.filter(e=>e.c===c&&e.old);
+      const cover=e=>{ const q=E[e.id], n=Math.min(q.h-q.cov,pool); if(n>0){ q.cov+=n; pool-=n; } if(q.h-q.cov<0.01) q.cov=q.h; };
+      yms.forEach(ym=>{ const m=x.m[ym]; if(ym>x.last){ x.pend[c]+=m.work[c]; return; }
+        m.done=true; x.ot[c]+=m.work[c]-m.paid[c]; pool+=m.paid[c]; const mine=L.filter(e=>e.c===c&&!e.old&&e.ym===ym); mine.forEach(cover); open.forEach(cover); open.push(...mine); });
+      if(Math.abs(x.ot[c])<0.01) x.ot[c]=0; }); });
   return {W,E,pays};
 }
-const payOpen=(w,c)=>{ const x=S.pb&&S.pb.W[w]; if(!x) return 0; const d=x[c].all-x[c].paid; return Math.abs(d)<0.01?0:d; };
+const payOt=(w,c)=>{ const x=S.pb&&S.pb.W[w]; return x?x.ot[c]:0; };
 const payState=e=>{ const x=S.pb&&S.pb.E[e.id]; return !x||!x.h?'':x.cov>=x.h?'ok':x.cov>0?'part':'no'; };
 const payCls=e=>{ const s=payState(e); return s?'p-'+s:''; };
 function payBadge(e){ const s=payState(e); if(!s) return ''; const x=S.pb.E[e.id];
-  return s==='ok'?`<div><span class="badge b-done">✓ ${t('paid')}</span></div>`:s==='no'?`<div><span class="badge b-red">✗ ${t('pbUnpaid')}</span></div>`:`<div><span class="badge b-open">${t('pbPart')}: ✓ ${hhm(x.cov)}</span> <span class="badge b-red">✗ ${hhm(x.h-x.cov)}</span></div>`; }
+  return s==='ok'?`<div><span class="badge b-done">✓ ${t('paid')}</span></div>`:s==='no'?`<div><span class="badge b-red">${x.ot?'⏱ '+t('otTag'):'✗ '+t('pbUnpaid')}</span></div>`:`<div><span class="badge b-open">${t('pbPart')}: ✓ ${hhm(x.cov)}</span> <span class="badge b-red">${x.ot?'⏱ '+t('otTag')+':':'✗'} ${hhm(x.h-x.cov)}</span></div>`; }
 const hhm=h=>fmtDur(h*36e5);
+const otSum=x=>Math.max(0,x.ot.r)+Math.max(0,x.ot.s);
 function payCard(w,owner){
   if(!S.pb) return `<div class="card err">${t('pbFail')}</div>`;
-  const x=S.pb.W[w]||{r:{all:0,paid:0},s:{all:0,paid:0},m:{}}, or=payOpen(w,'r'), os=payOpen(w,'s'), open=Math.max(0,or)+Math.max(0,os), adv=Math.max(0,-or)+Math.max(0,-os);
-  const box=(c,l,a,b)=>`<div class="${c}"><b>${hhm(a+b)}</b><span class="small">${l}</span><div class="small">🔵 ${hhm(a)} · 🟢 ${hhm(b)}</div></div>`;
+  const z={r:0,s:0}, x=S.pb.W[w]||{old:z,paid:z,ot:z,pend:z,m:{}}, adv=Math.max(0,-x.ot.r)+Math.max(0,-x.ot.s), old=x.old.r+x.old.s;
+  const box=(c,l,v)=>{ const a=Math.max(0,v.r), b=Math.max(0,v.s); return `<div class="${c}"><b>${hhm(a+b)}</b><span class="small">${l}</span><div class="small">🔵 ${hhm(a)}</div><div class="small">🟢 ${hhm(b)}</div></div>`; };
+  const yms=Object.keys(x.m).sort().reverse();
   return `<div class="card"><b>💶 ${t(owner?'pbTitleO':'pbTitle')}${owner?' · '+esc(pname(w)):''}</b>
-   <div class="pbx">${box('',t('pbAll'),x.r.all,x.s.all)}${box('ok',t('paid'),x.r.paid,x.s.paid)}${box(open?'no':'ok',t('pbUnpaid'),Math.max(0,or),Math.max(0,os))}</div>
+   <div class="pbx">${box('ok',t('paid'),x.paid)}${box(x.pend.r+x.pend.s>=0.01?'no':'ok',t('pbUnpaid'),x.pend)}${box(otSum(x)?'no':'ok',t('otTotal'),x.ot)}</div>
    ${adv?`<div class="small c-ok">${t('pbOver')}: ${hhm(adv)} h</div>`:''}
-   ${Object.keys(x.m).length?`<div class="tw"><table class="ksum"><tr><th>${t('month')}</th><th>${t('pbAll')}</th><th>${t('paid')}</th><th>${t('pbUnpaid')}</th></tr>
-   ${Object.keys(x.m).sort().reverse().map(k=>{ const m=x.m[k], o=m.all-m.cov; return `<tr style="cursor:pointer" onclick="S.hoursYM='${k}';route()"><td><b>${k.slice(5)}/${k.slice(0,4)}</b></td><td>${hhm(m.all)}</td><td class="${m.cov?'c-ok':''}">${hhm(m.cov)}</td><td class="${o>=0.01?'c-no':'c-ok'}">${o>=0.01?hhm(o):'✓'}</td></tr>`; }).join('')}</table></div>`:''}
+   ${yms.length||old?`<div class="tw"><table class="ksum"><tr><th>${t('month')}</th><th>${t('worked')}</th><th>${t('paid')}</th><th>${t('otTo')}</th></tr>
+   ${yms.map(k=>{ const m=x.m[k], a=m.work.r+m.work.s, p=m.paid.r+m.paid.s, d=a-p; return `<tr style="cursor:pointer" onclick="S.hoursYM='${k}';route()"><td><b>${k.slice(5)}/${k.slice(0,4)}</b></td><td>${hhm(a)}</td>${m.done?`<td class="c-ok">${hhm(p)}</td><td class="${d>=0.01?'c-no':'c-ok'}">${d>=0.01?'+'+hhm(d):d<=-0.01?'−'+hhm(-d):'0:00'}</td>`:`<td class="c-no" colspan="2">✗ ${t('pbUnpaid')}</td>`}</tr>`; }).join('')}
+   ${old?`<tr style="cursor:pointer" onclick="oldForm('${w}')"><td colspan="3"><b>${t('oldTitle')}</b> ✏️</td><td class="c-no">+${hhm(old)}</td></tr>`:''}</table></div>`:''}
    <div class="small muted" style="margin-top:6px">${t('pbHint')}</div></div>`;
 }
-// Alte Stunden als eine Summe: erste Notizzeile "🕘 Stari sati", Beginn = 1. des Monats, Ende = Beginn + Stunden
-const H_OLD='🕘 Stari sati';
+// Überstunden bis 30.11.2026: je Kategorie genau ein Eintrag, erste Notizzeile "🕘 Stari sati", Beginn 30.11.2026, Ende = Beginn + Stunden
+const H_OLD='🕘 Stari sati', H_OLDSTART=new Date(2026,10,30);
 const hOld=e=>((e&&e.note)||'').split('\n')[0]===H_OLD;
-function oldForm(id){
-  const owner=S.me.role==='owner', e=id?S.hoursList.find(x=>x.id===id):null;
-  const [y,m]=S.hoursYM.split('-').map(Number), prev=m===1?(y-1)+'-12':y+'-'+pad(m-1);
-  modal(`<h3>🕘 ${t('oldTitle')}</h3><div class="small muted">${t('oldHint')}</div>
-   ${owner?`<label>${t('worker')} *</label><select id="ow">${workers().map(w=>`<option value="${w.id}" ${(e?e.worker_id:(S.hoursWorker||S.me.id))===w.id?'selected':''}>${esc(w.full_name||w.email)}</option>`).join('')}</select>`:''}
-   <label>${t('katChoose')}</label>${katPick(e?e.kategorie:null)}
-   <label>${t('oldMonth')}</label><input id="om" type="month" max="${ymNow()}" value="${e?ymOf(e.started_at):prev}">
-   <label>${t('oldHours')}</label><input id="oh" type="number" min="0.25" max="400" step="0.25" inputmode="decimal" value="${e?Math.round(hLen(e)*100)/100:''}">
-   <label>${t('note')}</label><textarea id="on">${esc(e?hNote(e):'')}</textarea>
-   <div class="mact">${e?`<button class="btn r" style="margin-right:auto" onclick="deleteHour('${id}')">${t('delete')}</button>`:''}<button class="btn l" onclick="closeModal()">${t('cancel')}</button><button class="btn" id="osave" onclick="saveOld(${id?`'${id}'`:'null'})">${t('save')}</button></div>`);
+async function oldLoad(w){ return chk(await sb.from('time_entries').select('*').eq('worker_id',w).like('note',H_OLD+'%').order('started_at'))||[]; }
+async function oldForm(w){
+  const owner=S.me.role==='owner'; w=owner?(w||S.hoursWorker||(workers().find(p=>p.role==='worker')||S.me).id):S.me.id;
+  let L; try{ L=(await oldLoad(w)).filter(hOld); }catch(e){ return toast(errMsg(e)); }
+  const sum=c=>{ const h=L.filter(e=>hCat(e)===c).reduce((a,e)=>a+hLen(e),0); return h?Math.round(h*100)/100:''; };
+  modal(`<h3>⏱ ${t('oldTitle')}</h3><div class="small muted">${t('oldHint')}</div>
+   ${owner?`<label>${t('worker')} *</label><select id="ow" onchange="oldForm(this.value)">${workers().map(p=>`<option value="${p.id}" ${p.id===w?'selected':''}>${esc(p.full_name||p.email)}</option>`).join('')}</select>`:''}
+   <label>${t('katRein')} – ${t('oldHours').replace(' *','')}</label><input id="or" type="number" min="0" max="2000" step="0.25" inputmode="decimal" placeholder="0" value="${sum('r')}">
+   <label>${t('katSonst')} – ${t('oldHours').replace(' *','')}</label><input id="os" type="number" min="0" max="2000" step="0.25" inputmode="decimal" placeholder="0" value="${sum('s')}">
+   <div class="mact"><button class="btn l" onclick="closeModal()">${t('cancel')}</button><button class="btn" id="osave" onclick="saveOld('${w}')">${t('save')}</button></div>`);
 }
-async function saveOld(id){
-  const ym=val('om'), h=Number(val('oh').replace(',','.')), kat=katVal();
-  if(!/^\d{4}-\d{2}$/.test(ym)||ym>ymNow()||!(h>0&&h<=400)||!kat) return toast(t('required'));
-  const [y,m]=ym.split('-').map(Number), s=new Date(y,m-1,1);
-  const rec={object_id:null,kategorie:kat,started_at:s.toISOString(),ended_at:new Date(s.getTime()+h*36e5).toISOString(),note:[H_OLD,val('on')].filter(Boolean).join('\n'),worker_id:S.me.role==='owner'?val('ow'):S.me.id};
+async function saveOld(w){
+  const el=['or','os'].map(i=>document.getElementById(i)); if(el.some(x=>x.validity.badInput)) return toast(t('required'));
+  const v={r:Number(val('or').replace(',','.')),s:Number(val('os').replace(',','.'))};
+  if(!(v.r>=0&&v.r<=2000&&v.s>=0&&v.s<=2000)) return toast(t('required'));
   $('#osave').disabled=true;
-  try{ if(id) chk(await sb.from('time_entries').update(rec).eq('id',id)); else chk(await sb.from('time_entries').insert(rec)); S.hoursYM=ym; closeModal(); toast(t('saved')); route(); }catch(e){ $('#osave').disabled=false; toast(errMsg(e)); }
+  try{
+    const L=(await oldLoad(w)).filter(hOld);
+    for(const c of ['r','s']){ const X=L.filter(e=>hCat(e)===c);
+      if(v[c]>0){ const rec={worker_id:w,object_id:null,kategorie:c==='r'?'reinigung':'sonstige',started_at:H_OLDSTART.toISOString(),ended_at:new Date(H_OLDSTART.getTime()+v[c]*36e5).toISOString(),note:H_OLD};
+        if(X[0]) chk(await sb.from('time_entries').update(rec).eq('id',X[0].id)); else chk(await sb.from('time_entries').insert(rec)); }
+      for(const e of X.slice(v[c]>0?1:0)) chk(await sb.from('time_entries').delete().eq('id',e.id)); }
+    closeModal(); toast(t('saved')); route();
+  }catch(e){ const b=$('#osave'); if(b) b.disabled=false; toast(errMsg(e)); }
 }
 function extrasSection(kind,owner){
   const L=(S.extras||[]).filter(x=>x.kind===kind); if(!L.length) return '';
@@ -2083,37 +2102,39 @@ async function deleteExtra(id){
 function exSum(w,k){ const L=(S.extras||[]).filter(x=>x.worker_id===w&&x.kind===k); if(!L.length) return '–'; return eur(L.reduce((s,x)=>s+(Number(x.amount)||0),0)); }
 function hoursPerWorker(list,dur,pay){
   const P={}; const row=w=>P[w]||(P[w]={reinigung:0,sonstige:0,none:0});
-  list.forEach(e=>{ row(e.worker_id)[e.kategorie==='reinigung'||e.kategorie==='sonstige'?e.kategorie:'none']+=dur(e); });
+  list.filter(e=>!hOld(e)).forEach(e=>{ row(e.worker_id)[e.kategorie==='reinigung'||e.kategorie==='sonstige'?e.kategorie:'none']+=dur(e); });
   if(pay) Object.keys(pay).forEach(w=>{ if(!S.hoursWorker||S.hoursWorker===w) row(w); });
   (S.extras||[]).forEach(x=>row(x.worker_id));
   if(!S.hoursWorker) workers().filter(w=>w.role==='worker').forEach(w=>row(w.id));
   if(S.hoursWorker) row(S.hoursWorker);
   const ids=Object.keys(P).sort((a,b)=>pname(a).localeCompare(pname(b))); if(!ids.length) return ''; const anyNone=ids.some(w=>P[w].none);
   return `<div class="card"><b>💶 ${t('katPerWorker')}</b>${pay===false?`<div class="err small">${t('payMissing')}</div>`:''}<div class="tw"><table class="ksum" style="margin-top:6px">
-  <tr><th rowspan="2">${t('worker')}</th><th colspan="${anyNone?3:2}" style="text-align:center">${t('worked')}</th><th colspan="2" style="text-align:center">${t('paid')}</th><th colspan="2" style="text-align:center;color:var(--red)">${t('pbUnpaidAll')}</th><th rowspan="2" style="color:#9a5a00">${t('pausCol')}</th><th rowspan="2" style="color:#5b2f96">${t('matCol')}</th><th rowspan="2"></th></tr>
+  <tr><th rowspan="2">${t('worker')}</th><th colspan="${anyNone?3:2}" style="text-align:center">${t('worked')}</th><th colspan="2" style="text-align:center">${t('paid')}</th><th colspan="2" style="text-align:center;color:var(--red)">${t('otTotal')}</th><th rowspan="2" style="color:#9a5a00">${t('pausCol')}</th><th rowspan="2" style="color:#5b2f96">${t('matCol')}</th><th rowspan="2"></th></tr>
   <tr><th style="color:var(--blue)">🔵</th><th style="color:var(--green2)">🟢</th>${anyNone?'<th>⚪</th>':''}<th style="color:var(--blue)">🔵</th><th style="color:var(--green2)">🟢</th><th>🔵</th><th>🟢</th></tr>
   ${ids.map(w=>{ const r=P[w], y=(pay||{})[w]||{}; return `<tr><td><b>${esc(pname(w))}</b></td><td style="color:var(--blue);font-weight:700">${fmtDur(r.reinigung)}</td><td style="color:var(--green2);font-weight:700">${fmtDur(r.sonstige)}</td>${anyNone?`<td>${fmtDur(r.none)}</td>`:''}
-   <td class="c-ok">${y.paid_rein!=null?hhm(y.paid_rein):'–'}</td><td class="c-ok">${y.paid_sonst!=null?hhm(y.paid_sonst):'–'}</td>${['r','s'].map(c=>{ const o=payOpen(w,c), any=S.pb&&S.pb.W[w]&&S.pb.W[w][c].all; return `<td class="${o>0?'c-no':'c-ok'}" style="background:${o>0?'#fde3e3':'#fff'}">${o>0?hhm(o):o<0?'+'+hhm(-o):any?'✓':'–'}</td>`; }).join('')}<td style="color:#9a5a00;font-weight:700">${exSum(w,'pauschale')}</td><td style="color:#5b2f96;font-weight:700">${exSum(w,'material')}</td>
+   ${(()=>{ const x=S.pb&&S.pb.W[w], m=x&&x.m[S.hoursYM]; if(!m) return '<td>–</td><td>–</td>'; return m.done?`<td class="c-ok">${hhm(m.paid.r)}</td><td class="c-ok">${hhm(m.paid.s)}</td>`:`<td colspan="2" class="c-no">✗ ${t('pbUnpaid')}</td>`; })()}${['r','s'].map(c=>{ const o=payOt(w,c); return `<td class="${o>0?'c-no':'c-ok'}" style="background:${o>0?'#fde3e3':'#fff'}">${o>0?hhm(o):o<0?'−'+hhm(-o):'0:00'}</td>`; }).join('')}<td style="color:#9a5a00;font-weight:700">${exSum(w,'pauschale')}</td><td style="color:#5b2f96;font-weight:700">${exSum(w,'material')}</td>
    <td>${pay!==false?`<button class="btn l sm" onclick="payForm('${w}')">✏️</button>`:''}</td></tr>`; }).join('')}</table></div></div>`;
 }
 function payForm(w){
-  const y=(S.hoursPay||{})[w]||{};
-  // offen ohne die Zahlung dieses Monats = höchstens zahlbar
-  const mr=Math.max(0,payOpen(w,'r')+(Number(y.paid_rein)||0)), ms=Math.max(0,payOpen(w,'s')+(Number(y.paid_sonst)||0));
-  S.payW={w,mr:Math.round(mr*100)/100,ms:Math.round(ms*100)/100};
+  const y=(S.hoursPay||{})[w]||{}, x=S.pb&&S.pb.W[w], m=(x&&x.m[S.hoursYM])||{work:{r:0,s:0},paid:{r:0,s:0},done:false}, r2=v=>Math.round(v*100)/100;
+  // Überstunden ohne den Beitrag dieses Monats (ältere, noch nicht abgerechnete Monate werden mit abgerechnet)
+  const base=c=>{ if(!x) return 0; let o=x.ot[c]-(m.done?m.work[c]-m.paid[c]:0); Object.keys(x.m).forEach(k=>{ if(k<S.hoursYM&&!x.m[k].done) o+=x.m[k].work[c]; }); return o; };
+  S.payW={w,wr:r2(m.work.r),ws:r2(m.work.s),br:base('r'),bs:base('s')};
   const nv=v=>v==null?'':String(v);
-  modal(`<h3>💶 ${t('pbTitleO')}</h3><div class="muted">${esc(pname(w))} · ${S.hoursYM}</div>
-   <div style="margin-top:8px">${t('pbUnpaid')}: <b class="c-no">🔵 ${hhm(mr)} · 🟢 ${hhm(ms)}</b></div>
+  modal(`<h3>💶 ${esc(pname(w))} · ${S.hoursYM.slice(5)}/${S.hoursYM.slice(0,4)}</h3>
+   <div>${t('worked')}: <b>🔵 ${hhm(m.work.r)} · 🟢 ${hhm(m.work.s)}</b></div>
    <div class="small muted" style="margin-top:4px">${t('payHow')}</div>
    <label>${t('paidRein')}</label><input id="pr" type="number" step="0.25" min="0" inputmode="decimal" value="${nv(y.paid_rein)}" oninput="payCalc()">
    <label>${t('paidSonst')}</label><input id="ps" type="number" step="0.25" min="0" inputmode="decimal" value="${nv(y.paid_sonst)}" oninput="payCalc()">
-   <button class="btn g sm" type="button" style="margin-top:10px" onclick="$('#pr').value=S.payW.mr||'';$('#ps').value=S.payW.ms||'';payCalc()">${t('payAllBtn')}</button>
+   <button class="btn g sm" type="button" style="margin-top:10px" onclick="$('#pr').value=S.payW.wr;$('#ps').value=S.payW.ws;payCalc()">${t('payAllBtn')}</button>
    <div id="prest" style="margin-top:10px"></div>
    <label>${t('note')} 🔒</label><textarea id="pn">${esc(y.note||'')}</textarea>
    <div class="mact"><button class="btn l" onclick="closeModal()">${t('cancel')}</button><button class="btn" id="psave" onclick="savePay()">${t('save')}</button></div>`);
   payCalc();
 }
-function payCalc(){ const o=$('#prest'); if(!o) return; const f=(m,id)=>{ const d=m-(Number(val(id))||0); return Math.abs(d)<0.01?'<b class="c-ok">✓ 0:00</b>':d>0?`<b class="c-no">${hhm(d)}</b>`:`<b class="c-ok">${t('pbOver')} ${hhm(-d)}</b>`; }; o.innerHTML=`${t('payRest')}: 🔵 ${f(S.payW.mr,'pr')} · 🟢 ${f(S.payW.ms,'ps')}`; }
+function payCalc(){ const o=$('#prest'); if(!o) return; if(val('pr')===''&&val('ps')===''){ o.innerHTML=''; return; }
+  const P=S.payW, r=P.wr-(Number(val('pr'))||0), s=P.ws-(Number(val('ps'))||0), f=d=>Math.abs(d)<0.01?'0:00':(d>0?'+':'−')+hhm(Math.abs(d)), g=d=>Math.abs(d)<0.01?'0:00':(d<0?'−':'')+hhm(Math.abs(d));
+  o.innerHTML=`${t('otTo')}: <b class="c-no">🔵 ${f(r)} · 🟢 ${f(s)}</b><br>${t('otAfter')}: <b class="c-no">🔵 ${g(P.br+r)} · 🟢 ${g(P.bs+s)}</b>`; }
 async function savePay(){
   const n=id=>{ const v=val(id); return v===''||v==null?null:Number(String(v).replace(',','.')); };
   const rec={worker_id:S.payW.w,ym:S.hoursYM,paid_rein:n('pr'),paid_sonst:n('ps'),note:val('pn')||null,updated_at:new Date().toISOString()};
@@ -2131,7 +2152,7 @@ const hWhere=e=>[hOld(e)?'🕘 '+t('oldTitle'):hOther(e)?'📋 '+t('otherLbl'):'
 async function hourForm(id){
   const owner=S.me.role==='owner';
   const e = id ? S.hoursList.find(x=>x.id===id) : null;
-  if(hOld(e)) return oldForm(id);
+  if(hOld(e)) return oldForm(e.worker_id);
   const objs=chk(await sb.from('objects').select('id,name,description,services').eq('active',true).order('name')); S.hfObjs=objs;
   const d = e ? new Date(e.started_at) : new Date();
   const dIso=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -2176,8 +2197,8 @@ function exportCsv(){
   });
   rows.push([]); rows.push(['Summe','Mitarbeiter','Kategorie','','','','Stunden gearbeitet','']);
   Object.entries(sum).sort().forEach(([k,h])=>{ const [w,c]=k.split('|'); rows.push(['',w,c,'','','',h.toFixed(2).replace('.',','),'']); });
-  if(S.me.role==='owner'){ const P=S.hoursPay||{}; const ws=Object.keys(P); if(ws.length){ rows.push([]); rows.push(['Abrechnung','Mitarbeiter','Bezahlt Reinigung','Bezahlt Sonstiges','Offen gesamt Reinigung','Offen gesamt Sonstiges','','Notiz']);
-    ws.forEach(w=>{ const y=P[w]; if(S.hoursWorker&&S.hoursWorker!==w) return; rows.push(['',pname(w),y.paid_rein!=null?hNum(y.paid_rein):'',y.paid_sonst!=null?hNum(y.paid_sonst):'',hNum(payOpen(w,'r')),hNum(payOpen(w,'s')),'',y.note||'']); }); } }
+  if(S.me.role==='owner'){ const P=S.hoursPay||{}; const ws=Object.keys(P); if(ws.length){ rows.push([]); rows.push(['Abrechnung','Mitarbeiter','Bezahlt Reinigung','Bezahlt Sonstiges','Überstunden gesamt Reinigung','Überstunden gesamt Sonstiges','','Notiz']);
+    ws.forEach(w=>{ const y=P[w]; if(S.hoursWorker&&S.hoursWorker!==w) return; rows.push(['',pname(w),y.paid_rein!=null?hNum(y.paid_rein):'',y.paid_sonst!=null?hNum(y.paid_sonst):'',hNum(payOt(w,'r')),hNum(payOt(w,'s')),'',y.note||'']); }); } }
   const EX=S.extras||[]; if(EX.length){ rows.push([]); rows.push(['Pauschal / Material','Mitarbeiter','Art','Objekt','Beschreibung','Anzahl','Betrag €','Notiz']);
     EX.slice().reverse().forEach(x=>rows.push([fmtD(x.day),pname(x.worker_id),x.kind==='pauschale'?'Pauschale':'Materialeinkauf',x.objects?.name||'',x.title+(x.shop?' ('+x.shop+')':''),x.qty!=null?String(x.qty):'',x.amount!=null?Number(x.amount).toFixed(2).replace('.',','):'',x.note||''])); }
   const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
