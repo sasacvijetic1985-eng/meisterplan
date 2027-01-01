@@ -453,9 +453,17 @@ const L = {
  payAllBtn:['✓ Ganzen Monat bezahlt','✓ Whole month paid','✓ Plaćen ceo mesec','✓ Tüm ay ödendi','✓ Plaćen cijeli mjesec'],
  payRest:['Bleibt offen','Remains unpaid','Ostaje neplaćeno','Ödenmeyen kalan','Ostaje neplaćeno'],
  payHow:['Trag ein, was du für diesen Monat bezahlst. Der Rest geht zu den Überstunden. Mehr als gearbeitet = Überstunden werden ausbezahlt.','Enter what you pay for this month. The rest goes to overtime. More than worked = overtime is paid out.','Upiši koliko sati plaćaš za ovaj mesec. Ostatak ide u prekovremene. Ako upišeš više nego što je radio, skida se od prekovremenih.','Bu ay için ödediğinizi yazın. Kalanı fazla mesaiye geçer. Çalışılandan fazlası fazla mesaiden düşülür.','Upiši koliko sati plaćaš za ovaj mjesec. Ostatak ide u prekovremene. Ako upišeš više nego što je radio, skida se od prekovremenih.'],
- oldAdd:['+ Überstunden','+ Overtime','+ Prekovremeni','+ Fazla mesai','+ Prekovremeni'],
+ oldAdd:['+ Alles auf einmal','+ All at once','+ Sve odjednom','+ Hepsi birden','+ Sve odjednom'],
  oldTitle:['Überstunden bis 30.11.2026','Overtime until 30.11.2026','Prekovremeni do 30.11.2026.','30.11.2026 tarihine kadar fazla mesai','Prekovremeni do 30.11.2026.'],
- oldHint:['Trag alle noch nicht bezahlten Überstunden auf einmal ein, nach Art der Arbeit. Stunden ab Dezember 2026 gehören nicht hierher, die trägst du Tag für Tag ein.','Enter all unpaid overtime at once, by type of work. Hours from December 2026 do not belong here, add them day by day.','Upiši odjednom sve prekovremene sate koji ti još nisu plaćeni, po vrsti posla. Sati od decembra 2026. ne idu ovde, njih upisuješ dan po dan.','Ödenmemiş tüm fazla mesaiyi iş türüne göre bir kerede yazın. Aralık 2026 ve sonrası buraya yazılmaz, gün gün girilir.','Upiši odjednom sve prekovremene sate koji ti još nisu plaćeni, po vrsti posla. Sati od prosinca 2026. ne idu ovdje, njih upisuješ dan po dan.'],
+ oldHint:['Alle Überstunden bis 30.11.2026, die noch nicht bezahlt sind.','All overtime until 30.11.2026 that is not paid yet.','Svi prekovremeni sati do 30.11.2026. koji ti još nisu plaćeni.','30.11.2026 tarihine kadar ödenmemiş tüm fazla mesai.','Svi prekovremeni sati do 30.11.2026. koji ti još nisu plaćeni.'],
+ sumTitle:['Stunden auf einmal eintragen','Enter hours all at once','Upiši sate odjednom','Saatleri tek seferde gir','Upiši sate odjednom'],
+ decTitle:['Dezember 2026 gesamt','December 2026 total','Decembar 2026. ukupno','Aralık 2026 toplam','Prosinac 2026. ukupno'],
+ decHint:['Alle Stunden vom ganzen Dezember zusammen, auch die schon eingetragenen. Die App zählt nichts doppelt.','All hours of December together, including those already entered. The app counts nothing twice.','Svi sati za ceo decembar zajedno, i oni koje si već upisao. Aplikacija ništa ne računa duplo.','Aralık ayının tüm saatleri, daha önce girilenler dahil. Uygulama hiçbir şeyi iki kez saymaz.','Svi sati za cijeli prosinac zajedno, i oni koje si već upisao. Aplikacija ništa ne računa duplo.'],
+ decHave:['Schon nach Tagen eingetragen','Already entered by day','Već upisano po danima','Gün gün girilmiş','Već upisano po danima'],
+ from27:['Ab 1.1.2027 trägst du die Stunden Tag für Tag mit „+ Zeit nachtragen“ ein.','From 1.1.2027 add your hours day by day with “+ Add time”.','Od 1.1.2027. sate upisuješ dan po dan, na „+ Dodaj vreme“.','1.1.2027 tarihinden itibaren saatleri gün gün girin.','Od 1.1.2027. sate upisuješ dan po dan, na „+ Dodaj vrijeme“.'],
+ no26:['Stunden für 2026 bitte über „+ Alles auf einmal“ eintragen.','Please enter 2026 hours with “+ All at once”.','Sate za 2026. upiši preko „+ Sve odjednom“.','2026 saatlerini “+ Hepsi birden” ile girin.','Sate za 2026. upiši preko „+ Sve odjednom“.'],
+ decLow:['Dezember: weniger als schon nach Tagen eingetragen. Bitte zuerst die Tage korrigieren.','December: less than already entered by day. Please correct the days first.','Decembar: manje nego što je već upisano po danima. Prvo ispravi te dane.','Aralık: gün gün girilenden az. Önce günleri düzeltin.','Prosinac: manje nego što je već upisano po danima. Prvo ispravi te dane.'],
+ decRest:['Dezember (Rest auf einmal)','December (rest at once)','Decembar (ostatak odjednom)','Aralık (kalan)','Prosinac (ostatak odjednom)'],
  otTotal:['Überstunden gesamt','Total overtime','Prekovremeni ukupno','Toplam fazla mesai','Prekovremeni ukupno'],
  otTo:['Zu Überstunden','To overtime','U prekovremene','Fazla mesaiye','U prekovremene'],
  otAfter:['Überstunden danach','Overtime afterwards','Prekovremeni posle toga','Sonraki fazla mesai','Prekovremeni nakon toga'],
@@ -1972,7 +1980,7 @@ async function vHours(){
    return `<div class="hk ${KAT(k)}"><h2 class="row"><span class="grow">${katLbl(k)}</span><span>${fmtDur(ms)} h</span></h2>
    ${k===null?`<div class="small muted" style="margin-bottom:6px">${t('katNoneHint')}</div>`:''}
    ${L.length?`<div class="tw"><table><tr><th>${t('date')}</th>${owner?`<th>${t('worker')}</th>`:''}<th>${t('object')}</th><th>${t('from')}–${t('to')}</th><th>${t('duration')}</th><th>${t('note')}</th><th></th></tr>
-   ${L.map(e=>`<tr class="${payCls(e)}"><td>${fmtD(e.started_at)}</td>${owner?`<td>${esc(pname(e.worker_id))}</td>`:''}<td>${esc(hWhere(e)||'–')}</td><td>${hOld(e)?'–':`${fmtT(e.started_at)}–${e.ended_at?fmtT(e.ended_at):`<span class="badge b-done">${t('runningNow')}</span>`}`}</td><td><b>${fmtDur(dur(e))}</b>${payBadge(e)}</td><td class="small">${esc(hNote(e))}</td><td>${e.ended_at?`<button class="btn l sm" onclick="hourForm('${e.id}')">✏️</button>`:''}</td></tr>`).join('')}
+   ${L.map(e=>`<tr class="${payCls(e)}"><td>${fmtD(e.started_at)}</td>${owner?`<td>${esc(pname(e.worker_id))}</td>`:''}<td>${esc(hWhere(e)||'–')}</td><td>${hSumE(e)?'–':`${fmtT(e.started_at)}–${e.ended_at?fmtT(e.ended_at):`<span class="badge b-done">${t('runningNow')}</span>`}`}</td><td><b>${fmtDur(dur(e))}</b>${payBadge(e)}</td><td class="small">${esc(hNote(e))}</td><td>${e.ended_at?`<button class="btn l sm" onclick="hourForm('${e.id}')">✏️</button>`:''}</td></tr>`).join('')}
    </table></div>`:`<div class="small muted">${t('noEntries')}</div>`}</div>`; }).join(''):`<div class="empty">${t('noEntries')}</div>`}
   ${extrasSection('pauschale',owner)}${extrasSection('material',owner)}`);
 }
@@ -2027,28 +2035,44 @@ function payCard(w,owner){
 // Überstunden bis 30.11.2026: je Kategorie genau ein Eintrag, erste Notizzeile "🕘 Stari sati", Beginn 30.11.2026, Ende = Beginn + Stunden
 const H_OLD='🕘 Stari sati', H_OLDSTART=new Date(2026,10,30);
 const hOld=e=>((e&&e.note)||'').split('\n')[0]===H_OLD;
-async function oldLoad(w){ return chk(await sb.from('time_entries').select('*').eq('worker_id',w).like('note',H_OLD+'%').order('started_at'))||[]; }
+// Dezember 2026 auf einmal: Eintrag = Gesamtzahl minus schon nach Tagen eingetragene Stunden, erste Notizzeile "🕘 Decembar ukupno"
+const H_DEC='🕘 Decembar ukupno', H_DECSTART=new Date(2026,11,1);
+const hDec=e=>((e&&e.note)||'').split('\n')[0]===H_DEC;
+const hSumE=e=>hOld(e)||hDec(e);
+async function oldLoad(w){
+  const q=()=>sb.from('time_entries').select('*').eq('worker_id',w), [a,b]=monthRange('2026-12');
+  const [o,d]=await Promise.all([q().like('note',H_OLD+'%').order('started_at'), q().gte('started_at',a).lt('started_at',b).not('ended_at','is',null).order('started_at').range(0,999)]);
+  const D=chk(d)||[], sum=(L,c)=>Math.round(L.filter(e=>hCat(e)===c).reduce((x,e)=>x+hLen(e),0)*100)/100;
+  const old=(chk(o)||[]).filter(hOld), dec=D.filter(hDec), day=D.filter(e=>!hSumE(e));
+  return {old,dec,h:{r:sum(old,'r'),s:sum(old,'s')},l:{r:sum(dec,'r'),s:sum(dec,'s')},d:{r:sum(day,'r'),s:sum(day,'s')}};
+}
 async function oldForm(w){
   const owner=S.me.role==='owner'; w=owner?(w||S.hoursWorker||(workers().find(p=>p.role==='worker')||S.me).id):S.me.id;
-  let L; try{ L=(await oldLoad(w)).filter(hOld); }catch(e){ return toast(errMsg(e)); }
-  const sum=c=>{ const h=L.filter(e=>hCat(e)===c).reduce((a,e)=>a+hLen(e),0); return h?Math.round(h*100)/100:''; };
-  modal(`<h3>⏱ ${t('oldTitle')}</h3><div class="small muted">${t('oldHint')}</div>
+  let L; try{ L=await oldLoad(w); }catch(e){ return toast(errMsg(e)); }
+  const f=(id,lbl,v)=>`<div class="grow"><label>${lbl}</label><input id="${id}" type="number" min="0" max="2000" step="0.25" inputmode="decimal" placeholder="0" value="${v||''}"></div>`, r2=v=>Math.round(v*100)/100;
+  modal(`<h3>⏱ ${t('sumTitle')}</h3><div class="small" style="font-weight:700">📅 ${t('from27')}</div>
    ${owner?`<label>${t('worker')} *</label><select id="ow" onchange="oldForm(this.value)">${workers().map(p=>`<option value="${p.id}" ${p.id===w?'selected':''}>${esc(p.full_name||p.email)}</option>`).join('')}</select>`:''}
-   <label>${t('katRein')} – ${t('oldHours').replace(' *','')}</label><input id="or" type="number" min="0" max="2000" step="0.25" inputmode="decimal" placeholder="0" value="${sum('r')}">
-   <label>${t('katSonst')} – ${t('oldHours').replace(' *','')}</label><input id="os" type="number" min="0" max="2000" step="0.25" inputmode="decimal" placeholder="0" value="${sum('s')}">
+   <div class="hk none" style="margin:12px 0 0"><b>1. ${t('oldTitle')}</b><div class="small muted">${t('oldHint')}</div>
+   ${f('or',t('katRein'),L.h.r)}${f('os',t('katSonst'),L.h.s)}</div>
+   <div class="hk none" style="margin:12px 0 0"><b>2. ${t('decTitle')}</b><div class="small muted">${t('decHint')}</div>
+   ${L.d.r+L.d.s>0?`<div class="small" style="margin-top:4px">${t('decHave')}: <b>🔵 ${hhm(L.d.r)} · 🟢 ${hhm(L.d.s)}</b></div>`:''}
+   ${f('dr',t('katRein'),r2(L.d.r+L.l.r))}${f('ds',t('katSonst'),r2(L.d.s+L.l.s))}</div>
    <div class="mact"><button class="btn l" onclick="closeModal()">${t('cancel')}</button><button class="btn" id="osave" onclick="saveOld('${w}')">${t('save')}</button></div>`);
 }
 async function saveOld(w){
-  const el=['or','os'].map(i=>document.getElementById(i)); if(el.some(x=>x.validity.badInput)) return toast(t('required'));
-  const v={r:Number(val('or').replace(',','.')),s:Number(val('os').replace(',','.'))};
-  if(!(v.r>=0&&v.r<=2000&&v.s>=0&&v.s<=2000)) return toast(t('required'));
+  const ids=['or','os','dr','ds']; if(ids.some(i=>document.getElementById(i).validity.badInput)) return toast(t('required'));
+  const v=Object.fromEntries(ids.map(i=>[i,Number(val(i).replace(',','.'))])), empty={dr:val('dr')==='',ds:val('ds')===''};
+  if(ids.some(i=>!(v[i]>=0&&v[i]<=2000))) return toast(t('required'));
   $('#osave').disabled=true;
   try{
-    const L=(await oldLoad(w)).filter(hOld);
-    for(const c of ['r','s']){ const X=L.filter(e=>hCat(e)===c);
-      if(v[c]>0){ const rec={worker_id:w,object_id:null,kategorie:c==='r'?'reinigung':'sonstige',started_at:H_OLDSTART.toISOString(),ended_at:new Date(H_OLDSTART.getTime()+v[c]*36e5).toISOString(),note:H_OLD};
-        if(X[0]) chk(await sb.from('time_entries').update(rec).eq('id',X[0].id)); else chk(await sb.from('time_entries').insert(rec)); }
-      for(const e of X.slice(v[c]>0?1:0)) chk(await sb.from('time_entries').delete().eq('id',e.id)); }
+    const L=await oldLoad(w), put=async(X,c,h,start,note)=>{ const Y=X.filter(e=>hCat(e)===c), on=h>=0.01;
+      if(on){ const rec={worker_id:w,object_id:null,kategorie:c==='r'?'reinigung':'sonstige',started_at:start.toISOString(),ended_at:new Date(start.getTime()+Math.round(h*3600)*1000).toISOString(),note};
+        if(Y[0]) chk(await sb.from('time_entries').update(rec).eq('id',Y[0].id)); else chk(await sb.from('time_entries').insert(rec)); }
+      for(const e of Y.slice(on?1:0)) chk(await sb.from('time_entries').delete().eq('id',e.id)); };
+    const rest={r:empty.dr?0:v.dr-L.d.r,s:empty.ds?0:v.ds-L.d.s};
+    if(rest.r<-0.01||rest.s<-0.01){ $('#osave').disabled=false; return toast(t('decLow'),6000); }
+    await put(L.old,'r',v.or,H_OLDSTART,H_OLD); await put(L.old,'s',v.os,H_OLDSTART,H_OLD);
+    await put(L.dec,'r',rest.r,H_DECSTART,H_DEC); await put(L.dec,'s',rest.s,H_DECSTART,H_DEC);
     closeModal(); toast(t('saved')); route();
   }catch(e){ const b=$('#osave'); if(b) b.disabled=false; toast(errMsg(e)); }
 }
@@ -2147,12 +2171,12 @@ async function savePay(){
 const H_OTHER='📋 Ostalo';
 const hOther=e=>((e&&e.note)||'').split('\n')[0]===H_OTHER;
 const hPlace=e=>{ const m=/^📍 ([^\n]*)/.exec((e&&e.note)||''); return m?m[1]:''; };
-const hNote=e=>hOther(e)||hOld(e)?e.note.split('\n').slice(1).join('\n'):((e&&e.note)||'').replace(/^📍 [^\n]*\n?/,'');
-const hWhere=e=>[hOld(e)?'🕘 '+t('oldTitle'):hOther(e)?'📋 '+t('otherLbl'):'',e.objects?.name,hPlace(e)].filter(Boolean).join(' · ');
+const hNote=e=>hOther(e)||hSumE(e)?e.note.split('\n').slice(1).join('\n'):((e&&e.note)||'').replace(/^📍 [^\n]*\n?/,'');
+const hWhere=e=>[hOld(e)?'🕘 '+t('oldTitle'):hDec(e)?'🕘 '+t('decRest'):hOther(e)?'📋 '+t('otherLbl'):'',e.objects?.name,hPlace(e)].filter(Boolean).join(' · ');
 async function hourForm(id){
   const owner=S.me.role==='owner';
   const e = id ? S.hoursList.find(x=>x.id===id) : null;
-  if(hOld(e)) return oldForm(e.worker_id);
+  if(hSumE(e)) return oldForm(e.worker_id);
   const objs=chk(await sb.from('objects').select('id,name,description,services').eq('active',true).order('name')); S.hfObjs=objs;
   const d = e ? new Date(e.started_at) : new Date();
   const dIso=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -2176,6 +2200,7 @@ async function saveHour(id){
   if(!d||!f||!to||!kat||(other&&!what)) return toast(t('required'));
   const s=new Date(d+'T'+f), en=new Date(d+'T'+to);
   if(en<=s) return toast(t('endBeforeStart'));
+  if(!id&&S.me.role!=='owner'&&d<'2027-01-01') return toast(t('no26'),6000);
   const pl=(val('hp')||'').trim(), nt=(val('hn')||'').trim();
   const rec={object_id:oid||null,kategorie:kat,started_at:s.toISOString(),ended_at:en.toISOString(),note:other?H_OTHER+'\n'+what:([pl?'📍 '+pl:'',nt].filter(Boolean).join('\n')||null),worker_id:S.me.role==='owner'?val('hw'):S.me.id};
   $('#hsave').disabled=true;
