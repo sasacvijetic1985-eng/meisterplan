@@ -464,6 +464,11 @@ const L = {
  no26:['Stunden für 2026 bitte über „+ Alles auf einmal“ eintragen.','Please enter 2026 hours with “+ All at once”.','Sate za 2026. upiši preko „+ Sve odjednom“.','2026 saatlerini “+ Hepsi birden” ile girin.','Sate za 2026. upiši preko „+ Sve odjednom“.'],
  decLow:['Dezember: weniger als schon nach Tagen eingetragen. Bitte zuerst die Tage korrigieren.','December: less than already entered by day. Please correct the days first.','Decembar: manje nego što je već upisano po danima. Prvo ispravi te dane.','Aralık: gün gün girilenden az. Önce günleri düzeltin.','Prosinac: manje nego što je već upisano po danima. Prvo ispravi te dane.'],
  decRest:['Dezember (Rest auf einmal)','December (rest at once)','Decembar (ostatak odjednom)','Aralık (kalan)','Prosinac (ostatak odjednom)'],
+ mnAdd:['📝 Monatsnotiz','📝 Month note','📝 Napomena','📝 Ay notu','📝 Napomena'],
+ mnTitle:['Notiz zum Monat','Note for the month','Napomena za mesec','Ay notu','Napomena za mjesec'],
+ mnPh:['z. B. wo du gearbeitet hast, was offen ist, was der Chef wissen soll','e.g. where you worked, what is open, what the boss should know','npr. gde si radio, šta nije upisano, šta šef treba da zna','örn. nerede çalıştınız, patronun bilmesi gerekenler','npr. gdje si radio, što nije upisano, što šef treba znati'],
+ mnHint:['Für jeden Monat eine eigene Notiz. Du kannst sie jederzeit ändern. Nur du und der Inhaber sehen sie.','One note per month. You can change it anytime. Only you and the owner see it.','Svaki mesec ima svoju napomenu. Možeš je menjati kad god hoćeš. Vide je samo radnik i vlasnik.','Her ay için ayrı not. İstediğiniz zaman değiştirebilirsiniz. Yalnızca siz ve sahip görür.','Svaki mjesec ima svoju napomenu. Možeš je mijenjati kad god hoćeš. Vide je samo radnik i vlasnik.'],
+ mnDec:['Notiz für Dezember 2026','Note for December 2026','Napomena za decembar 2026.','Aralık 2026 notu','Napomena za prosinac 2026.'],
  otTotal:['Überstunden gesamt','Total overtime','Prekovremeni ukupno','Toplam fazla mesai','Prekovremeni ukupno'],
  otTo:['Zu Überstunden','To overtime','U prekovremene','Fazla mesaiye','U prekovremene'],
  otAfter:['Überstunden danach','Overtime afterwards','Prekovremeni posle toga','Sonraki fazla mesai','Prekovremeni nakon toga'],
@@ -1965,15 +1970,16 @@ async function vHours(){
   S.hoursPay=pay||{};
   let xq=sb.from('worker_extras').select('*, objects(name)').gte('day',S.hoursYM+'-01').lt('day',(()=>{ const [y,m]=S.hoursYM.split('-').map(Number); return m===12?(y+1)+'-01-01':y+'-'+pad(m+1)+'-01'; })()).order('day',{ascending:false});
   if(owner&&S.hoursWorker) xq=xq.eq('worker_id',S.hoursWorker); if(!owner) xq=xq.eq('worker_id',S.me.id);
-  const xr=await xq; const ex=xr.error?[]:(xr.data||[]); S.extras=ex;
+  const xr=await xq; const xa=xr.error?[]:(xr.data||[]), ex=xa.filter(x=>!isMn(x)); S.extras=ex; S.mnotes=xa.filter(isMn);
   if(ex.some(x=>x.receipt_path)) S.rcptUrls=await signPaths(ex.filter(x=>x.receipt_path).map(x=>x.receipt_path),3600); else S.rcptUrls={};
-  main(`<div class="row" style="margin-bottom:10px"><h1 class="grow" style="margin:0">${t('nav_hours')}</h1><div class="hbtns"><button class="btn g sm" onclick="hourForm()">${t('manualEntry')}</button><button class="btn r sm" onclick="oldForm()">${t('oldAdd')}</button><button class="btn o sm" onclick="extraForm('pauschale')">${t('pausAdd')}</button><button class="btn v sm" onclick="extraForm('material')">${t('matAdd')}</button></div></div>
+  main(`<div class="row" style="margin-bottom:10px"><h1 class="grow" style="margin:0">${t('nav_hours')}</h1><div class="hbtns"><button class="btn g sm" onclick="hourForm()">${t('manualEntry')}</button><button class="btn r sm" onclick="oldForm()">${t('oldAdd')}</button><button class="btn sm" onclick="mnForm()">${t('mnAdd')}</button><button class="btn o sm" onclick="extraForm('pauschale')">${t('pausAdd')}</button><button class="btn v sm" onclick="extraForm('material')">${t('matAdd')}</button></div></div>
   <div class="row" style="margin-bottom:12px">
    <div class="grow"><label style="margin-top:0">${t('month')}</label><input type="month" value="${S.hoursYM}" onchange="S.hoursYM=this.value||ymNow();route()"></div>
    ${owner?`<div class="grow"><label style="margin-top:0">${t('worker')}</label><select onchange="S.hoursWorker=this.value;route()"><option value="">${t('all')}</option>${workers().map(w=>`<option value="${w.id}" ${w.id===S.hoursWorker?'selected':''}>${esc(w.full_name||w.email)}</option>`).join('')}</select></div>`:''}
   </div>
   <div class="card row"><div class="grow"><b>${t('total')}: ${fmtDur(tot)} h</b></div>${list.length?`<button class="btn l sm" onclick="exportCsv()">${t('exportCsv')}</button>`:''}</div>
   ${!owner?`<div class="small muted" style="margin:-4px 0 10px">🔒 ${t('hoursHint')}</div>`:''}
+  ${mnCard(owner)}
   ${!owner?payCard(S.me.id,false):S.hoursWorker?payCard(S.hoursWorker,true):''}
   ${owner?hoursPerWorker(list,dur,pay):''}
   ${list.length?['reinigung','sonstige',null].map(k=>{ const L=list.filter(e=>(e.kategorie||null)===k); if(!L.length&&k===null) return ''; const ms=L.reduce((s,e)=>s+dur(e),0);
@@ -2048,7 +2054,7 @@ async function oldLoad(w){
 }
 async function oldForm(w){
   const owner=S.me.role==='owner'; w=owner?(w||S.hoursWorker||(workers().find(p=>p.role==='worker')||S.me).id):S.me.id;
-  let L; try{ L=await oldLoad(w); }catch(e){ return toast(errMsg(e)); }
+  let L, mn; try{ [L,mn]=await Promise.all([oldLoad(w),mnLoad(w,'2026-12').then(mnText)]); }catch(e){ return toast(errMsg(e)); } S.decNote=mn;
   const f=(id,lbl,v)=>`<div class="grow"><label>${lbl}</label><input id="${id}" type="number" min="0" max="2000" step="0.25" inputmode="decimal" placeholder="0" value="${v||''}"></div>`, r2=v=>Math.round(v*100)/100;
   modal(`<h3>⏱ ${t('sumTitle')}</h3><div class="small" style="font-weight:700">📅 ${t('from27')}</div>
    ${owner?`<label>${t('worker')} *</label><select id="ow" onchange="oldForm(this.value)">${workers().map(p=>`<option value="${p.id}" ${p.id===w?'selected':''}>${esc(p.full_name||p.email)}</option>`).join('')}</select>`:''}
@@ -2056,7 +2062,8 @@ async function oldForm(w){
    ${f('or',t('katRein'),L.h.r)}${f('os',t('katSonst'),L.h.s)}</div>
    <div class="hk none" style="margin:12px 0 0"><b>2. ${t('decTitle')}</b><div class="small muted">${t('decHint')}</div>
    ${L.d.r+L.d.s>0?`<div class="small" style="margin-top:4px">${t('decHave')}: <b>🔵 ${hhm(L.d.r)} · 🟢 ${hhm(L.d.s)}</b></div>`:''}
-   ${f('dr',t('katRein'),r2(L.d.r+L.l.r))}${f('ds',t('katSonst'),r2(L.d.s+L.l.s))}</div>
+   ${f('dr',t('katRein'),r2(L.d.r+L.l.r))}${f('ds',t('katSonst'),r2(L.d.s+L.l.s))}
+   <label>📝 ${t('mnDec')}</label><textarea id="dn" rows="3" maxlength="4000" placeholder="${esc(t('mnPh'))}">${esc(mn)}</textarea></div>
    <div class="mact"><button class="btn l" onclick="closeModal()">${t('cancel')}</button><button class="btn" id="osave" onclick="saveOld('${w}')">${t('save')}</button></div>`);
 }
 async function saveOld(w){
@@ -2073,8 +2080,49 @@ async function saveOld(w){
     if(rest.r<-0.01||rest.s<-0.01){ $('#osave').disabled=false; return toast(t('decLow'),6000); }
     await put(L.old,'r',v.or,H_OLDSTART,H_OLD); await put(L.old,'s',v.os,H_OLDSTART,H_OLD);
     await put(L.dec,'r',rest.r,H_DECSTART,H_DEC); await put(L.dec,'s',rest.s,H_DECSTART,H_DEC);
+    if(val('dn')!==S.decNote){ await mnStore(w,'2026-12',val('dn')); S.decNote=val('dn'); S.hoursYM='2026-12'; }
     closeModal(); toast(t('saved')); route();
   }catch(e){ const b=$('#osave'); if(b) b.disabled=false; toast(errMsg(e)); }
+}
+/* ---- Monatsnotiz: je Mitarbeiter und Monat ein Datensatz in worker_extras (Titel H_MN, Tag = Monatserster, ohne Betrag); zählt nirgends als Pauschale ---- */
+const H_MN='📝 Napomena za mesec';
+const isMn=x=>x.title===H_MN&&x.amount==null&&!x.object_id;
+const ymLbl=ym=>{ const [y,m]=ym.split('-').map(Number), s=new Date(y,m-1,1).toLocaleDateString(({de:'de-DE',en:'en-GB',sr:'sr-Latn-RS',tr:'tr-TR',hr:'hr-HR'})[LANG]||'de-DE',{month:'long',year:'numeric'}); return s.charAt(0).toUpperCase()+s.slice(1); };
+const mnMonths=()=>{ const o=['2026-12'], end=Math.max(2027,new Date().getFullYear()); for(let y=2027;y<=end;y++) for(let m=1;m<=12;m++) o.push(y+'-'+pad(m)); return o; };
+async function mnLoad(w,ym){ return chk(await sb.from('worker_extras').select('*').eq('worker_id',w).eq('day',ym+'-01').eq('title',H_MN).is('amount',null).order('id'))||[]; }
+const mnText=L=>L.map(x=>x.note||'').filter(Boolean).join('\n');
+async function mnStore(w,ym,text){
+  const L=await mnLoad(w,ym);
+  if(text){ const rec={kind:'pauschale',day:ym+'-01',object_id:null,title:H_MN,amount:null,note:text,worker_id:w};
+    if(L[0]) chk(await sb.from('worker_extras').update(rec).eq('id',L[0].id)); else chk(await sb.from('worker_extras').insert(rec)); }
+  for(const x of L.slice(text?1:0)) chk(await sb.from('worker_extras').delete().eq('id',x.id));
+}
+function mnCard(owner){
+  const L=(S.mnotes||[]).filter(x=>x.note); if(!L.length) return '';
+  return `<div class="card"><b>📝 ${t('mnTitle')} · ${esc(ymLbl(S.hoursYM))}</b>${L.map(x=>`<div class="row" style="margin-top:8px;align-items:flex-start"><div class="grow">${owner?`<b>${esc(pname(x.worker_id))}</b>`:''}<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.note)}</div></div><button class="btn l sm" onclick="mnForm('${x.worker_id}','${S.hoursYM}')">✏️</button></div>`).join('')}</div>`;
+}
+async function mnForm(w,ym){
+  const owner=S.me.role==='owner', M=mnMonths();
+  w=owner?(w||S.hoursWorker||(workers().find(p=>p.role==='worker')||S.me).id):S.me.id;
+  ym=ym||S.hoursYM; if(!M.includes(ym)) ym=M.includes(ymNow())?ymNow():M[0];
+  modal(`<h3>📝 ${t('mnTitle')}</h3><div class="small muted">${t('mnHint')}</div>
+   ${owner?`<label>${t('worker')} *</label><select id="mw" onchange="mnPick()">${workers().map(p=>`<option value="${p.id}" ${p.id===w?'selected':''}>${esc(p.full_name||p.email)}</option>`).join('')}</select>`:''}
+   <label>${t('month')} *</label><select id="mm" onchange="mnPick()">${M.map(k=>`<option value="${k}" ${k===ym?'selected':''}>${esc(ymLbl(k))}</option>`).join('')}</select>
+   <label>${t('note')}</label><textarea id="mt" rows="6" maxlength="4000" placeholder="${esc(t('mnPh'))}"></textarea>
+   <div class="mact"><button class="btn l" onclick="closeModal()">${t('cancel')}</button><button class="btn" id="msave" disabled onclick="mnSave()">${t('save')}</button></div>`);
+  S.mnWas=''; await mnPick();
+}
+// Text, der vor der Monatswahl getippt wurde, geht beim Wechsel nicht verloren
+async function mnPick(){
+  const b=$('#msave'), w=S.me.role==='owner'?val('mw'):S.me.id, ym=val('mm'), typed=S.mnWas===''?val('mt'):''; if(!b) return;
+  b.disabled=true; const n=S.mnSeq=(S.mnSeq||0)+1;
+  try{ const was=mnText(await mnLoad(w,ym)); if(n!==S.mnSeq||!$('#mt')) return;
+    const now=typed?val('mt'):''; S.mnWas=was; $('#mt').value=[was,now||typed].filter(Boolean).join('\n'); b.disabled=false;
+  }catch(e){ toast(errMsg(e)); }
+}
+async function mnSave(){
+  const w=S.me.role==='owner'?val('mw'):S.me.id, ym=val('mm'), b=$('#msave'); b.disabled=true;
+  try{ await mnStore(w,ym,val('mt')); S.hoursYM=ym; closeModal(); toast(t('saved')); route(); }catch(e){ b.disabled=false; toast(errMsg(e),5000); }
 }
 function extrasSection(kind,owner){
   const L=(S.extras||[]).filter(x=>x.kind===kind); if(!L.length) return '';
@@ -2226,6 +2274,7 @@ function exportCsv(){
     ws.forEach(w=>{ const y=P[w]; if(S.hoursWorker&&S.hoursWorker!==w) return; rows.push(['',pname(w),y.paid_rein!=null?hNum(y.paid_rein):'',y.paid_sonst!=null?hNum(y.paid_sonst):'',hNum(payOt(w,'r')),hNum(payOt(w,'s')),'',y.note||'']); }); } }
   const EX=S.extras||[]; if(EX.length){ rows.push([]); rows.push(['Pauschal / Material','Mitarbeiter','Art','Objekt','Beschreibung','Anzahl','Betrag €','Notiz']);
     EX.slice().reverse().forEach(x=>rows.push([fmtD(x.day),pname(x.worker_id),x.kind==='pauschale'?'Pauschale':'Materialeinkauf',x.objects?.name||'',x.title+(x.shop?' ('+x.shop+')':''),x.qty!=null?String(x.qty):'',x.amount!=null?Number(x.amount).toFixed(2).replace('.',','):'',x.note||''])); }
+  const MN=(S.mnotes||[]).filter(x=>x.note); if(MN.length){ rows.push([]); rows.push(['Monatsnotiz','Mitarbeiter','Notiz']); MN.forEach(x=>rows.push([S.hoursYM,pname(x.worker_id),x.note])); }
   const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   a.download=`Stunden_${S.hoursYM}${S.hoursWorker?'_'+pname(S.hoursWorker).replace(/\s+/g,'_'):''}.csv`; document.body.appendChild(a); a.click(); a.remove();
